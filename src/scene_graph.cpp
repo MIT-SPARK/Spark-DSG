@@ -308,14 +308,6 @@ bool SceneGraph::mergeGraph(const SceneGraph& other,
   return true;
 }
 
-std::vector<NodeId> SceneGraph::getNewNodes(bool clear) {
-  return impl_->new_nodes(clear);
-}
-
-std::vector<EdgeKey> SceneGraph::getNewEdges(bool clear) {
-  return impl_->new_edges(clear);
-}
-
 SceneGraph::Ptr SceneGraph::clone() const { return clone_unique(); }
 
 UniqueGraph SceneGraph::clone_unique() const {

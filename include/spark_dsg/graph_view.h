@@ -40,8 +40,10 @@ namespace spark_dsg {
 
 class GraphView {
  public:
-  using NodePredicate = std::function<bool(const SceneGraphNode&)>;
-  using EdgePredicate = std::function<bool(const SceneGraphEdge&)>;
+  using Node = SceneGraphNode;
+  using Edge = SceneGraphEdge;
+  using NodePredicate = std::function<bool(const Node&)>;
+  using EdgePredicate = std::function<bool(const Edge&)>;
   GraphView(GraphImpl::Ptr graph,
             const NodePredicate& node_filter,
             const EdgePredicate& edge_filter);
@@ -53,11 +55,11 @@ class GraphView {
   bool has(NodeId node_id) const;
   bool has(NodeId source, NodeId target) const;
 
-  const SceneGraphNode* find(NodeId node_id) const;
-  const SceneGraphEdge* find(NodeId source, NodeId target) const;
+  const Node* find(NodeId node_id) const;
+  const Edge* find(NodeId source, NodeId target) const;
 
-  const SceneGraphNode& get(NodeId node_id) const;
-  const SceneGraphEdge& get(NodeId source, NodeId target) const;
+  const Node& get(NodeId node_id) const;
+  const Edge& get(NodeId source, NodeId target) const;
 
   bool emplace(LayerKey layer, NodeId node_id, std::unique_ptr<NodeAttributes>&& attrs);
   bool update(LayerKey layer, NodeId node_id, std::unique_ptr<NodeAttributes>&& attrs);

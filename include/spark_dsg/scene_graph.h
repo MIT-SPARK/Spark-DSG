@@ -372,31 +372,16 @@ class SceneGraph {
                   const GraphMergeConfig& config = {},
                   const Eigen::Isometry3d* transform = nullptr);
 
-
-  /**
-   * @brief Get all new nodes in the graph
-   * @param clear_new Clear new status for all new nodes up until this point
-   * @returns List of all new nodes
-   */
-  std::vector<NodeId> getNewNodes(bool clear_new = false);
-
-  /**
-   * @brief Get all new edges in the graph
-   * @param clear_new Clear new status for all new edges up until this point
-   * @returns list of all new edges
-   */
-  std::vector<EdgeKey> getNewEdges(bool clear_new = false);
-
-  //! @brief Make a copy of the scene graph
+  //! Make a copy of the scene graph
   SceneGraph::Ptr clone() const;
 
-  //! @brief Make a copy of the scene graph (for bindings)
+  //! Make a copy of the scene graph (for bindings)
   std::unique_ptr<SceneGraph> clone_unique() const;
 
-  //! @brief Make a scene graph with the same layers and metadata
+  //! Make a scene graph with the same layers and metadata
   std::unique_ptr<SceneGraph> empty_like() const;
 
-  //! @brief Rigidly transform graph
+  //! Rigidly transform graph
   void transform(const Eigen::Isometry3d& transform);
 
   /**
@@ -414,16 +399,16 @@ class SceneGraph {
    */
   static Ptr load(std::filesystem::path filepath);
 
-  //! @brief Set the scene graph mesh
+  //! Set the scene graph mesh
   void setMesh(const std::shared_ptr<Mesh>& mesh);
 
-  //! @brief Check if the scene graph has a mesh
+  //! Check if the scene graph has a mesh
   bool hasMesh() const;
 
-  //! @brief Get the mesh associated with the scene graph
+  //! Get the mesh associated with the scene graph
   std::shared_ptr<Mesh> mesh() const;
 
-  //! @brief Estimate the memory usage of the scene graph in bytes.
+  //! Estimate the memory usage of the scene graph in bytes.
   size_t memoryUsage() const;
 
   std::unique_ptr<SceneGraph> create_subgraph(const std::vector<NodeId>& nodes) const;
