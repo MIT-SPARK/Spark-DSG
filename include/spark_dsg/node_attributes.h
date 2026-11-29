@@ -49,14 +49,10 @@
 
 namespace spark_dsg {
 
-/**
- * @brief Type alias representing the semantic class of an object or other node
- */
+//! Type alias representing the semantic class of an object or other node
 using SemanticLabel = uint32_t;
 
-/**
- * @brief Information related to place to mesh correspondence
- */
+//! Information related to place to mesh correspondence
 struct NearestVertexInfo {
   int32_t block[3];
   double voxel_pos[3];
@@ -64,15 +60,11 @@ struct NearestVertexInfo {
   std::optional<uint32_t> label;
 };
 
-/**
- * @brief Base class for any node with additional semantic meaning.
- */
+//! Base class for any node with additional semantic meaning.
 struct SemanticNodeAttributes : public NodeAttributes {
  public:
-  //! Pointer type for node
   using Ptr = std::unique_ptr<SemanticNodeAttributes>;
 
-  //! Alias for semantic label
   using Label = SemanticLabel;
   //! Flag for whether or not semantic label should be considered valid
   inline static constexpr Label NO_SEMANTIC_LABEL = std::numeric_limits<Label>::max();
@@ -108,19 +100,11 @@ struct SemanticNodeAttributes : public NodeAttributes {
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-/**
- * @brief Additional node attributes for an object
- *
- * In addition to the normal semantic properties, an object also potentially has
- * a pose, a collection of vertices that it is comprised of in the mesh, and a
- * bounding box.
- */
+//! Additional node attributes for an object
 struct ObjectNodeAttributes : public SemanticNodeAttributes {
  public:
-  //! desired pointer type of node
   using Ptr = std::unique_ptr<ObjectNodeAttributes>;
 
-  //! Make a default set of attributes
   ObjectNodeAttributes();
   virtual ~ObjectNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
@@ -141,17 +125,11 @@ struct ObjectNodeAttributes : public SemanticNodeAttributes {
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-/**
- * @brief Additional node attributes for a room
- * For now, a room has identical attributes to any semantic node,
- * but that may change
- */
+//! Additional node attributes for a room
 struct RoomNodeAttributes : public SemanticNodeAttributes {
  public:
-  //! desired pointer type of node
   using Ptr = std::unique_ptr<RoomNodeAttributes>;
 
-  //!  Make a default set of attributes
   RoomNodeAttributes();
   virtual ~RoomNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
@@ -166,23 +144,12 @@ struct RoomNodeAttributes : public SemanticNodeAttributes {
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-/**
- * @brief Additional node attributes for a place
- * In addition to the normal semantic properties, a place has the minimum
- * distance to an obstacle and the number of basis points for that vertex
- */
+//! Additional node attributes for a place
 struct PlaceNodeAttributes : public SemanticNodeAttributes {
  public:
-  //! desired pointer type of node
   using Ptr = std::unique_ptr<PlaceNodeAttributes>;
 
   PlaceNodeAttributes();
-
-  /**
-   * @brief make places node attributes
-   * @param distance distance to nearest obstacle
-   * @param num_basis_points number of basis points of the places node
-   */
   PlaceNodeAttributes(double distance, unsigned int num_basis_points);
   virtual ~PlaceNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
@@ -192,21 +159,7 @@ struct PlaceNodeAttributes : public SemanticNodeAttributes {
   //! number of equidistant obstacles
   unsigned int num_basis_points;
   //! Mesh vertices that are closest to this place
-  std::vector<NearestVertexInfo> voxblox_mesh_connections;
-  //! Mesh vertices that are closest to this place
-  std::vector<size_t> pcl_mesh_connections;
-  //! semantic labels of parents
-  std::vector<uint8_t> mesh_vertex_labels;
-  //! Deformation vertices that are closest to this place
-  std::vector<size_t> deformation_connections;
-
-  bool real_place = true;
-  bool need_cleanup = false;
-  bool active_frontier = false;
-  bool anti_frontier = false;
-  Eigen::Vector3d frontier_scale;
-  Eigen::Quaterniond orientation;
-  size_t num_frontier_voxels = 0;
+  std::vector<NearestVertexInfo> basis_points;
 
  protected:
   std::ostream& fill_ostream(std::ostream& out) const override;
@@ -215,15 +168,39 @@ struct PlaceNodeAttributes : public SemanticNodeAttributes {
 
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
-using FrontierNodeAttributes = PlaceNodeAttributes;
 
-/**
- * @brief Additional node attributes for a 2d (outdoor) place
- * In addition to the normal semantic properties, a 2d place has ...
- */
+//! Additional node attributes for a frontier
+struct FrontierNodeAttributes : public NodeAttributes {
+ public:
+  using Ptr = std::unique_ptr<FrontierNodeAttributes>;
+
+  FrontierNodeAttributes();
+  virtual ~FrontierNodeAttributes() = default;
+  NodeAttributes::Ptr clone() const override;
+
+  //! Whether or not the frontier needs cleanup
+  bool need_cleanup = false;
+  //! Whether or not the frontier is active
+  bool active_frontier = false;
+  bool anti_frontier = false;
+  //! Size of frontier ellipse
+  Eigen::Vector3d frontier_scale;
+  //! orientation of frontier ellipse
+  Eigen::Quaterniond orientation;
+  //! Size of frontier in voxels
+  size_t num_frontier_voxels = 0;
+
+ protected:
+  std::ostream& fill_ostream(std::ostream& out) const override;
+  void serialization_info() override;
+  bool is_equal(const NodeAttributes& other) const override;
+
+  REGISTER_NODE_ATTRIBUTES(FrontierNodeAttributes);
+};
+
+//! Additional node attributes for a 2d (outdoor) place
 struct Place2dNodeAttributes : public SemanticNodeAttributes {
  public:
-  //! desired pointer type of node
   using Ptr = std::unique_ptr<Place2dNodeAttributes>;
 
   Place2dNodeAttributes();
@@ -288,19 +265,15 @@ struct AgentNodeAttributes : public NodeAttributes {
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-/**
- * @brief Attributes for khronos object nodes.
- */
+//! Attributes for khronos object nodes.
 struct KhronosObjectAttributes : public ObjectNodeAttributes {
  public:
-  //! desired pointer type of node
   using Ptr = std::unique_ptr<KhronosObjectAttributes>;
 
   KhronosObjectAttributes();
   virtual ~KhronosObjectAttributes() = default;
   NodeAttributes::Ptr clone() const override;
 
-  // Attributes.
   // Sequence of observation starts and ends.
   std::vector<uint64_t> first_observed_ns;
   std::vector<uint64_t> last_observed_ns;
@@ -324,13 +297,11 @@ struct KhronosObjectAttributes : public ObjectNodeAttributes {
   std::ostream& fill_ostream(std::ostream& out) const override;
   void serialization_info() override;
   bool is_equal(const NodeAttributes& other) const override;
-  // registers derived attributes
+
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-/**
- * @brief The traversability state of a traversability boundary.
- */
+//! The traversability state of a traversability boundary.
 enum class TraversabilityState : uint8_t {
   UNKNOWN = 0,
   TRAVERSABLE = 1,
@@ -340,9 +311,7 @@ enum class TraversabilityState : uint8_t {
 
 using TraversabilityStates = std::vector<TraversabilityState>;
 
-/**
- * @brief Compact information to store a grid aligned traversability boundary.
- */
+//! Compact information to store a grid aligned traversability boundary.
 struct BoundaryInfo {
   //! Coordinates of the boundary w.r.t. the attribute center.
   Eigen::Vector2d min;
@@ -358,9 +327,7 @@ struct BoundaryInfo {
   bool operator!=(const BoundaryInfo& other) const { return !(*this == other); }
 };
 
-/**
- * @brief First simple implementation of traversability places.
- */
+//! First simple implementation of traversability places.
 struct TraversabilityNodeAttributes : public SemanticNodeAttributes {
  public:
   using Ptr = std::unique_ptr<TraversabilityNodeAttributes>;
