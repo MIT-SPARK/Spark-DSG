@@ -280,9 +280,7 @@ PlaceNodeAttributes::PlaceNodeAttributes() : PlaceNodeAttributes(0.0, 0) {}
 PlaceNodeAttributes::PlaceNodeAttributes(double distance, unsigned int num_basis_points)
     : SemanticNodeAttributes(),
       distance(distance),
-      num_basis_points(num_basis_points),
-      frontier_scale(Eigen::Vector3d::Zero()),
-      orientation(Eigen::Quaterniond::Identity()) {}
+      num_basis_points(num_basis_points) {}
 
 NodeAttributes::Ptr PlaceNodeAttributes::clone() const {
   return std::make_unique<PlaceNodeAttributes>(*this);
@@ -292,6 +290,68 @@ std::ostream& PlaceNodeAttributes::fill_ostream(std::ostream& out) const {
   SemanticNodeAttributes::fill_ostream(out);
   out << "\n  - distance: " << distance;
   out << "\n  - num basis points: " << num_basis_points;
+  return out;
+}
+
+void PlaceNodeAttributes::serialization_info() {
+  SemanticNodeAttributes::serialization_info();
+  serialization::field("distance", distance);
+  serialization::field("num_basis_points", num_basis_points);
+  serialization::field("voxblox_mesh_connections", voxblox_mesh_connections);
+  serialization::field("pcl_mesh_connections", pcl_mesh_connections);
+  serialization::field("mesh_vertex_labels", mesh_vertex_labels);
+  serialization::field("deformation_connections", deformation_connections);
+  serialization::field("real_place", real_place);
+  serialization::field("active_frontier", active_frontier);
+  serialization::field("frontier_scale", frontier_scale);
+  serialization::field("orientation", orientation);
+  serialization::field("need_cleanup", need_cleanup);
+  serialization::field("num_frontier_voxels", num_frontier_voxels);
+
+  if (header.version < io::Version(1, 1, 3)) {
+    io::warnOutdatedHeader(header);
+  } else {
+    bool anti_frontier = false;
+    serialization::field("anti_frontier", anti_frontier);
+  }
+}
+
+bool PlaceNodeAttributes::is_equal(const NodeAttributes& other) const {
+  const auto derived = dynamic_cast<const PlaceNodeAttributes*>(&other);
+  if (!derived) {
+    return false;
+  }
+
+  if (!SemanticNodeAttributes::is_equal(other)) {
+    return false;
+  }
+
+  return distance == derived->distance &&
+         num_basis_points == derived->num_basis_points &&
+         voxblox_mesh_connections == derived->voxblox_mesh_connections &&
+         pcl_mesh_connections == derived->pcl_mesh_connections &&
+         mesh_vertex_labels == derived->mesh_vertex_labels &&
+         deformation_connections == derived->deformation_connections &&
+         real_place == derived->real_place &&
+         active_frontier == derived->active_frontier &&
+         anti_frontier == derived->anti_frontier &&
+         frontier_scale == derived->frontier_scale &&
+         quaternionsEqual(orientation, derived->orientation) &&
+         need_cleanup == derived->need_cleanup &&
+         num_frontier_voxels == derived->num_frontier_voxels;
+}
+
+FrontierNodeAttributes::FrontierNodeAttributes()
+    : NodeAttributes(),
+      frontier_scale(Eigen::Vector3d::Zero()),
+      orientation(Eigen::Quaterniond::Identity()) {}
+
+NodeAttributes::Ptr FrontierNodeAttributes::clone() const {
+  return std::make_unique<FrontierNodeAttributes>(*this);
+}
+
+std::ostream& FrontierNodeAttributes::fill_ostream(std::ostream& out) const {
+  NodeAttributes::fill_ostream(out);
   out << std::boolalpha << "\n  - real place: " << real_place;
   out << std::boolalpha << "\n  - need cleanup: " << need_cleanup;
   out << std::boolalpha << "\n  - active frontier: " << active_frontier;
