@@ -418,32 +418,11 @@ class SceneGraph {
   void updateFrom(const SceneGraph& other, const std::vector<NodeId>& nodes);
 
   /**
-   * @brief Get all removed nodes from the graph
-   * @param clear_removed Reset removed node tracking
-   * @returns List of all removed nodes
-   */
-  std::vector<NodeId> getRemovedNodes(bool clear_removed = false);
-
-  /**
    * @brief Get all new nodes in the graph
    * @param clear_new Clear new status for all new nodes up until this point
    * @returns List of all new nodes
    */
   std::vector<NodeId> getNewNodes(bool clear_new = false);
-
-  /**
-   * @brief Get all removed edges from the graph
-   * @param clear_removed Reset removed edge tracking
-   * @returns List of all removed edges
-   */
-  std::vector<EdgeKey> getRemovedEdges(bool clear_removed = false);
-
-  /**
-   * @brief Get all new edges in the graph
-   * @param clear_new Clear new status for all new edges up until this point
-   * @returns list of all new edges
-   */
-  std::vector<EdgeKey> getNewEdges(bool clear_new = false);
 
   /**
    * @brief Get whether an edge points to a partition
