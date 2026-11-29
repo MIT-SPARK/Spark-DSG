@@ -821,57 +821,6 @@ TEST(SceneGraph, removedAndNewNodesCorrect) {
     std::set<NodeId> result(new_nodes.begin(), new_nodes.end());
     EXPECT_EQ(expected, result);
   }
-
-  graph.removeNode("a0"_id);
-  graph.removeNode("x0"_id);
-
-  {
-    std::set<NodeId> expected{"x0"_id, "a0"_id};
-    std::vector<NodeId> removed = graph.getRemovedNodes(true);
-    std::set<NodeId> result(removed.begin(), removed.end());
-    EXPECT_EQ(expected, result);
-  }
-
-  {
-    std::set<NodeId> expected;
-    std::vector<NodeId> removed = graph.getRemovedNodes(true);
-    std::set<NodeId> result(removed.begin(), removed.end());
-    EXPECT_EQ(expected, result);
-  }
-}
-
-TEST(SceneGraph, removedAndNewEdgesCorrect) {
-  SceneGraph graph;
-  graph.emplaceNode(2, "a0"_id, std::make_unique<NodeAttributes>(), 'a');
-  graph.emplaceNode(2, "a1"_id, std::make_unique<NodeAttributes>(), 'a');
-  graph.emplaceNode(3, "x0"_id, std::make_unique<NodeAttributes>());
-  graph.emplaceNode(4, "y1"_id, std::make_unique<NodeAttributes>());
-  graph.insertEdge("x0"_id, "y1"_id);
-  graph.insertEdge("a1"_id, "x0"_id);
-  graph.insertEdge("a0"_id, "a1"_id);
-
-  {
-    std::vector<EdgeKey> new_expected{
-        {"a0"_id, "a1"_id}, {"a1"_id, "x0"_id}, {"x0"_id, "y1"_id}};
-    std::vector<EdgeKey> new_edges = graph.getNewEdges(false);
-    EXPECT_EQ(new_expected, new_edges);
-
-    std::vector<EdgeKey> removed_expected;
-    std::vector<EdgeKey> removed_edges = graph.getRemovedEdges(false);
-    EXPECT_EQ(removed_expected, removed_edges);
-  }
-
-  graph.removeEdge("x0"_id, "y1"_id);
-
-  {
-    std::vector<EdgeKey> new_expected{{"a0"_id, "a1"_id}, {"a1"_id, "x0"_id}};
-    std::vector<EdgeKey> new_edges = graph.getNewEdges(false);
-    EXPECT_EQ(new_expected, new_edges);
-
-    std::vector<EdgeKey> removed_expected{{"x0"_id, "y1"_id}};
-    std::vector<EdgeKey> removed_edges = graph.getRemovedEdges(false);
-    EXPECT_EQ(removed_expected, removed_edges);
-  }
 }
 
 TEST(SceneGraph, mergeGraphCorrectWithPrevMerges) {

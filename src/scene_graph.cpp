@@ -585,33 +585,9 @@ void SceneGraph::updateFrom(const SceneGraph& other, const std::vector<NodeId>& 
   }
 }
 
-std::vector<NodeId> SceneGraph::getRemovedNodes(bool clear_removed) {
-  std::vector<NodeId> to_return;
-  visitLayers(
-      [&](LayerKey, Layer& layer) { layer.getRemovedNodes(to_return, clear_removed); });
-  return to_return;
-}
-
 std::vector<NodeId> SceneGraph::getNewNodes(bool clear_new) {
   std::vector<NodeId> to_return;
   visitLayers([&](LayerKey, Layer& layer) { layer.getNewNodes(to_return, clear_new); });
-  return to_return;
-}
-
-std::vector<EdgeKey> SceneGraph::getRemovedEdges(bool clear_removed) {
-  std::vector<EdgeKey> to_return;
-  visitLayers(
-      [&](LayerKey, Layer& layer) { layer.getRemovedEdges(to_return, clear_removed); });
-
-  interlayer_edges_.getRemoved(to_return, clear_removed);
-  return to_return;
-}
-
-std::vector<EdgeKey> SceneGraph::getNewEdges(bool clear_new) {
-  std::vector<EdgeKey> to_return;
-  visitLayers([&](LayerKey, Layer& layer) { layer.getNewEdges(to_return, clear_new); });
-
-  interlayer_edges_.getNew(to_return, clear_new);
   return to_return;
 }
 
