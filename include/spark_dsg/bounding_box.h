@@ -71,6 +71,10 @@ struct BoundingBox {
    * @brief Construct an INVALID (unitialized) bounding box.
    */
   BoundingBox() = default;
+  BoundingBox(const BoundingBox&) = default;
+  BoundingBox(BoundingBox&&) = default;
+  BoundingBox& operator=(const BoundingBox&) = default;
+  BoundingBox& operator=(BoundingBox&&) = default;
 
   /**
    * @brief Construct an AABB bounding box from only an extent.
