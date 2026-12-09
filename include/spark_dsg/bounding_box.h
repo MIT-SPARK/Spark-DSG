@@ -71,6 +71,11 @@ struct BoundingBox {
    * @brief Construct an INVALID (unitialized) bounding box.
    */
   BoundingBox() = default;
+  BoundingBox(const BoundingBox&) = default;
+  BoundingBox(BoundingBox&&) = default;
+  BoundingBox& operator=(const BoundingBox&) = default;
+  BoundingBox& operator=(BoundingBox&&) = default;
+  virtual ~BoundingBox() = default;
 
   /**
    * @brief Construct an AABB bounding box from only an extent.
@@ -141,8 +146,6 @@ struct BoundingBox {
    */
   explicit BoundingBox(const Mesh& mesh,
                        BoundingBox::Type type = BoundingBox::Type::AABB);
-
-  virtual ~BoundingBox() = default;
 
   // Operators.
   bool operator==(const BoundingBox& other) const;
