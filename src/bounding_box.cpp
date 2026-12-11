@@ -106,10 +106,19 @@ BoundingBox::BoundingBox(const Mesh& mesh, BoundingBox::Type type) {
   *this = bounding_box::extract(MeshAdaptor(mesh), type);
 }
 
-bool BoundingBox::isValid() const {
+bool BoundingBox::isValid(bool nonzero) const {
   if (type == Type::INVALID) {
     return false;
   }
+
+  if (!dimensions.array().isFinite().all()) {
+    return false;
+  }
+
+  if (!nonzero) {
+    return true;
+  }
+
   return (dimensions.array() > 0.0f).all();
 }
 
@@ -161,10 +170,11 @@ std::array<Eigen::Vector3f, 8> BoundingBox::corners() const {
 }
 
 void BoundingBox::merge(const BoundingBox& other) {
-  if (!other.isValid()) {
+  if (!other.isValid(false)) {
     return;
   }
-  if (!isValid()) {
+
+  if (!isValid(false)) {
     *this = other;
     return;
   }

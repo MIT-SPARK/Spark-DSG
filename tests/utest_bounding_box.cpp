@@ -431,4 +431,19 @@ TEST(BoundingBoxTests, MergeCorrect) {
   EXPECT_NEAR(box1.computeIoU(expected), 1.0, 1.0e-2f);
 }
 
+TEST(BoundingBoxTests, Merge2DCorrect) {
+  BoundingBox result;
+  EXPECT_FALSE(result.isValid());
+
+  BoundingBox box1(Eigen::Vector3f(1.0f, 2.0f, 0.0f), Eigen::Vector3f::Zero());
+  result.merge(box1);
+  EXPECT_FALSE(result.isValid());
+  EXPECT_TRUE(result.isValid(false));
+
+  BoundingBox box2(Eigen::Vector3f(1.0f, 2.0f, 0.0f), Eigen::Vector3f(1.0, 1.0, 0.0f));
+  result.merge(box2);
+  EXPECT_EQ(Eigen::Vector3f(2, 3, 0), result.dimensions);
+  EXPECT_EQ(Eigen::Vector3f(0.5, 0.5, 0.0), result.world_P_center);
+}
+
 }  // namespace spark_dsg

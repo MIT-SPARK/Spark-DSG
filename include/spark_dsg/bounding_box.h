@@ -153,25 +153,17 @@ struct BoundingBox {
   operator bool() const { return isValid(); }
 
   // Bounding box properties.
-  /**
-   * @brief Check if a bounding box is setup properly (i.e., it must have positive
-   * volume).
-   */
-  bool isValid() const;
 
-  /**
-   * @brief Get the volume of the bounding box in m3.
-   */
+  //! Check if a bounding box is setup properly
+  bool isValid(bool nonzero = true) const;
+
+  //! Get the volume of the bounding box in m3.
   float volume() const;
 
-  /**
-   * @brief Returns true if the bounding box has a non-identity rotation.
-   */
+  //! Returns true if the bounding box has a non-identity rotation.
   bool hasRotation() const;
 
-  /**
-   * @brief Get all corners of the bounding box in world frame.
-   */
+  //! Get all corners of the bounding box in world frame.
   std::array<Eigen::Vector3f, 8> corners() const;
 
   // Bounding box operations.
