@@ -169,35 +169,6 @@ struct PlaceNodeAttributes : public SemanticNodeAttributes {
   const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
-//! Additional node attributes for a frontier
-struct FrontierNodeAttributes : public NodeAttributes {
- public:
-  using Ptr = std::unique_ptr<FrontierNodeAttributes>;
-
-  FrontierNodeAttributes();
-  virtual ~FrontierNodeAttributes() = default;
-  NodeAttributes::Ptr clone() const override;
-
-  //! Whether or not the frontier needs cleanup
-  bool need_cleanup = false;
-  //! Whether or not the frontier is active
-  bool active_frontier = false;
-  bool anti_frontier = false;
-  //! Size of frontier ellipse
-  Eigen::Vector3d frontier_scale;
-  //! orientation of frontier ellipse
-  Eigen::Quaterniond orientation;
-  //! Size of frontier in voxels
-  size_t num_frontier_voxels = 0;
-
- protected:
-  std::ostream& fill_ostream(std::ostream& out) const override;
-  void serialization_info() override;
-  bool is_equal(const NodeAttributes& other) const override;
-
-  REGISTER_NODE_ATTRIBUTES(FrontierNodeAttributes);
-};
-
 //! Additional node attributes for a 2d (outdoor) place
 struct Place2dNodeAttributes : public SemanticNodeAttributes {
  public:
@@ -336,14 +307,12 @@ struct TraversabilityNodeAttributes : public SemanticNodeAttributes {
   virtual ~TraversabilityNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
 
-  //! Timestamps when this place was first and last observed.
+  //! Timestamp when this place was first observed
   uint64_t first_observed_ns = 0;
+  //! Timestamp when this place was last observed
   uint64_t last_observed_ns = 0;
-
   //! Boundary information
   BoundaryInfo boundary;
-
-  // TODO(lschmid): Reconsider in the future.
   //! Distance to the nearest intraversable obstacle.
   double distance = 0.0;
 
@@ -370,18 +339,17 @@ struct TravNodeAttributes : public SemanticNodeAttributes {
   virtual ~TravNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
 
-  //! Timestamps when this place was first and last observed.
+  //! Timestamp when this place was first observed
   uint64_t first_observed_ns = 0;
+  //! Timestamp when this place was last observed
   uint64_t last_observed_ns = 0;
-
-  //! Radii for the boundary rays.
+  //! Radii for the boundary rays
   std::vector<double> radii;
-
-  //! Corresponding traversability states for each boundary ray.
+  //! Corresponding traversability states for each boundary ray
   TraversabilityStates states;
-
-  //! Approximation of the boundary as circles.
+  //! Inner circle approximation
   double min_radius = 0.0;
+  //! Outer circle approximation
   double max_radius = 0.0;
 
   /**
@@ -394,9 +362,7 @@ struct TravNodeAttributes : public SemanticNodeAttributes {
   void fromExteriorPoints(const std::vector<Eigen::Vector3d>& points_W,
                           const TraversabilityStates& states_in = {});
 
-  /**
-   * @brief Clear all voxel information. This does not clear timestamps or radii.
-   */
+  //! Clear all voxel information. This does not clear timestamps or radii.
   void clear();
 
   /**
@@ -405,15 +371,10 @@ struct TravNodeAttributes : public SemanticNodeAttributes {
    */
   bool contains(const Eigen::Vector3d& point_W) const;
 
-  /**
-   * @brief Check if this traversability boundary intersects with another.
-   * @param other Other traversability boundary.
-   */
+  //! Check if this traversability boundary intersects with another.
   bool intersects(const TravNodeAttributes& other) const;
 
-  /**
-   * @brief Compute the area of the traversability boundary.
-   */
+  //! Compute the area of the traversability boundary.
   double area() const;
 
   /**
@@ -436,6 +397,36 @@ struct TravNodeAttributes : public SemanticNodeAttributes {
    * local frame (false).
    */
   Eigen::Vector3d getBoundaryPoint(size_t bin, bool in_world_frame = true) const;
+
+ protected:
+  std::ostream& fill_ostream(std::ostream& out) const override;
+  void serialization_info() override;
+  bool is_equal(const NodeAttributes& other) const override;
+
+  const serialization::RegistrationInfo& registrationImpl() const override;
+};
+
+//! Additional node attributes for a frontier
+struct FrontierNodeAttributes : public NodeAttributes {
+ public:
+  using Ptr = std::unique_ptr<FrontierNodeAttributes>;
+
+  FrontierNodeAttributes();
+  virtual ~FrontierNodeAttributes() = default;
+  NodeAttributes::Ptr clone() const override;
+
+  //! Whether or not the frontier needs cleanup
+  bool need_cleanup = false;
+  //! Whether or not the frontier is active
+  bool active_frontier = false;
+  //! Whether or not this represents the absence of frontiers
+  bool anti_frontier = false;
+  //! Size of frontier ellipse
+  Eigen::Vector3d frontier_scale;
+  //! orientation of frontier ellipse
+  Eigen::Quaterniond orientation;
+  //! Size of frontier in voxels
+  size_t num_frontier_voxels = 0;
 
  protected:
   std::ostream& fill_ostream(std::ostream& out) const override;
