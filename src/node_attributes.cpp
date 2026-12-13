@@ -297,22 +297,29 @@ void PlaceNodeAttributes::serialization_info() {
   SemanticNodeAttributes::serialization_info();
   serialization::field("distance", distance);
   serialization::field("num_basis_points", num_basis_points);
-  serialization::field("voxblox_mesh_connections", voxblox_mesh_connections);
-  serialization::field("pcl_mesh_connections", pcl_mesh_connections);
-  serialization::field("mesh_vertex_labels", mesh_vertex_labels);
-  serialization::field("deformation_connections", deformation_connections);
-  serialization::field("real_place", real_place);
-  serialization::field("active_frontier", active_frontier);
-  serialization::field("frontier_scale", frontier_scale);
-  serialization::field("orientation", orientation);
-  serialization::field("need_cleanup", need_cleanup);
-  serialization::field("num_frontier_voxels", num_frontier_voxels);
-
-  if (header.version < io::Version(1, 1, 3)) {
-    io::warnOutdatedHeader(header);
+  const auto& version = io::GlobalInfo::loadedVersion();
+  if (version >= io::Version(1, 2, 1)) {
+    serialization::field("basis_points", basis_points);
   } else {
-    bool anti_frontier = false;
-    serialization::field("anti_frontier", anti_frontier);
+    io::GlobalInfo::warnOutdated();
+    serialization::field("voxblox_mesh_connections", basis_points);
+    std::vector<size_t> pcl_mesh_connections;
+    serialization::field("pcl_mesh_connections", pcl_mesh_connections);
+    std::vector<uint8_t> mesh_vertex_labels;
+    serialization::field("mesh_vertex_labels", mesh_vertex_labels);
+    std::vector<size_t> deformation_connections;
+    serialization::field("deformation_connections", deformation_connections);
+    bool temp = false;
+    serialization::field("real_place", temp);
+    serialization::field("active_frontier", temp);
+    Eigen::Vector3d frontier_scale = Eigen::Vector3d::Zero();
+    serialization::field("frontier_scale", frontier_scale);
+    Eigen::Quaterniond orientation;
+    serialization::field("orientation", orientation);
+    serialization::field("need_cleanup", temp);
+    size_t num_frontier_voxels = 0;
+    serialization::field("num_frontier_voxels", num_frontier_voxels);
+    serialization::field("anti_frontier", temp);
   }
 }
 
@@ -328,17 +335,7 @@ bool PlaceNodeAttributes::is_equal(const NodeAttributes& other) const {
 
   return distance == derived->distance &&
          num_basis_points == derived->num_basis_points &&
-         voxblox_mesh_connections == derived->voxblox_mesh_connections &&
-         pcl_mesh_connections == derived->pcl_mesh_connections &&
-         mesh_vertex_labels == derived->mesh_vertex_labels &&
-         deformation_connections == derived->deformation_connections &&
-         real_place == derived->real_place &&
-         active_frontier == derived->active_frontier &&
-         anti_frontier == derived->anti_frontier &&
-         frontier_scale == derived->frontier_scale &&
-         quaternionsEqual(orientation, derived->orientation) &&
-         need_cleanup == derived->need_cleanup &&
-         num_frontier_voxels == derived->num_frontier_voxels;
+         basis_points == derived->basis_points;
 }
 
 FrontierNodeAttributes::FrontierNodeAttributes()
@@ -352,7 +349,6 @@ NodeAttributes::Ptr FrontierNodeAttributes::clone() const {
 
 std::ostream& FrontierNodeAttributes::fill_ostream(std::ostream& out) const {
   NodeAttributes::fill_ostream(out);
-  out << std::boolalpha << "\n  - real place: " << real_place;
   out << std::boolalpha << "\n  - need cleanup: " << need_cleanup;
   out << std::boolalpha << "\n  - active frontier: " << active_frontier;
   out << std::boolalpha << "\n  - anti frontier: " << active_frontier;
@@ -360,46 +356,27 @@ std::ostream& FrontierNodeAttributes::fill_ostream(std::ostream& out) const {
   return out;
 }
 
-void PlaceNodeAttributes::serialization_info() {
-  SemanticNodeAttributes::serialization_info();
-  serialization::field("distance", distance);
-  serialization::field("num_basis_points", num_basis_points);
-  serialization::field("voxblox_mesh_connections", voxblox_mesh_connections);
-  serialization::field("pcl_mesh_connections", pcl_mesh_connections);
-  serialization::field("mesh_vertex_labels", mesh_vertex_labels);
-  serialization::field("deformation_connections", deformation_connections);
-  serialization::field("real_place", real_place);
+void FrontierNodeAttributes::serialization_info() {
+  NodeAttributes::serialization_info();
   serialization::field("active_frontier", active_frontier);
   serialization::field("frontier_scale", frontier_scale);
   serialization::field("orientation", orientation);
   serialization::field("need_cleanup", need_cleanup);
   serialization::field("num_frontier_voxels", num_frontier_voxels);
-  const auto& version = io::GlobalInfo::loadedVersion();
-  if (version < io::Version(1, 1, 3)) {
-    io::GlobalInfo::warnOutdated();
-  } else {
-    serialization::field("anti_frontier", anti_frontier);
-  }
+  serialization::field("anti_frontier", anti_frontier);
 }
 
-bool PlaceNodeAttributes::is_equal(const NodeAttributes& other) const {
-  const auto derived = dynamic_cast<const PlaceNodeAttributes*>(&other);
+bool FrontierNodeAttributes::is_equal(const NodeAttributes& other) const {
+  const auto derived = dynamic_cast<const FrontierNodeAttributes*>(&other);
   if (!derived) {
     return false;
   }
 
-  if (!SemanticNodeAttributes::is_equal(other)) {
+  if (!NodeAttributes::is_equal(other)) {
     return false;
   }
 
-  return distance == derived->distance &&
-         num_basis_points == derived->num_basis_points &&
-         voxblox_mesh_connections == derived->voxblox_mesh_connections &&
-         pcl_mesh_connections == derived->pcl_mesh_connections &&
-         mesh_vertex_labels == derived->mesh_vertex_labels &&
-         deformation_connections == derived->deformation_connections &&
-         real_place == derived->real_place &&
-         active_frontier == derived->active_frontier &&
+  return active_frontier == derived->active_frontier &&
          anti_frontier == derived->anti_frontier &&
          frontier_scale == derived->frontier_scale &&
          quaternionsEqual(orientation, derived->orientation) &&
