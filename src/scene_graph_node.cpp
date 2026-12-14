@@ -90,8 +90,9 @@ size_t NodeAttributes::memoryUsage() const {
   return buffer.size();
 }
 
-void NodeAttributes::transform(const Eigen::Isometry3d& transform) {
-  position = transform * position;
+void NodeAttributes::transform(const Eigen::Isometry3d& transform,
+                               const NodeAttributes* source) {
+  position = transform * (source ? source->position : position);
 }
 
 bool NodeAttributes::operator==(const NodeAttributes& other) const {

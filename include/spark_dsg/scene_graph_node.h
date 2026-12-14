@@ -77,7 +77,13 @@ struct NodeAttributes {
   //! Estimate the memory usage of the node attributes in bytes.
   virtual size_t memoryUsage() const;
 
-  virtual void transform(const Eigen::Isometry3d& transform);
+  /**
+   * @brief Transform geometry in-place, or read original geometry from source.
+   * Other destination fields are preserved. A source must provide the geometry
+   * required by the destination type; otherwise std::bad_cast is thrown.
+   */
+  virtual void transform(const Eigen::Isometry3d& transform,
+                         const NodeAttributes* source = nullptr);
 
   //! Position of the node
   Eigen::Vector3d position;
