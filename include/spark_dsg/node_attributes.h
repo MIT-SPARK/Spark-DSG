@@ -80,7 +80,8 @@ struct SemanticNodeAttributes : public NodeAttributes {
   SemanticNodeAttributes();
   virtual ~SemanticNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
-  void transform(const Eigen::Isometry3d& transform) override;
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
   bool hasLabel() const;
   bool hasFeature() const;
@@ -124,7 +125,8 @@ struct ObjectNodeAttributes : public SemanticNodeAttributes {
   ObjectNodeAttributes();
   virtual ~ObjectNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
-  void transform(const Eigen::Isometry3d& transform) override;
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
   //! Mesh vertex connections
   std::list<size_t> mesh_connections;
@@ -271,7 +273,8 @@ struct AgentNodeAttributes : public NodeAttributes {
                       NodeId external_key);
   virtual ~AgentNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
-  void transform(const Eigen::Isometry3d& transform) override;
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
   std::chrono::nanoseconds timestamp;
   Eigen::Quaterniond world_R_body;

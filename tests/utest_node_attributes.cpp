@@ -34,9 +34,34 @@
  * -------------------------------------------------------------------------- */
 #include <gtest/gtest.h>
 
+#include <typeinfo>
+
 #include "spark_dsg/node_attributes.h"
 
 namespace spark_dsg {
+
+namespace {
+
+Eigen::Isometry3d rigidTransform() {
+  auto transform = Eigen::Isometry3d::Identity();
+  transform.linear() << 0, -1, 0, 1, 0, 0, 0, 0, 1;
+  transform.translation() << 4, 5, 6;
+  return transform;
+}
+
+Eigen::Matrix3d objectRotation() {
+  Eigen::Matrix3d rotation;
+  rotation << 1, 0, 0, 0, 0, -1, 0, 1, 0;
+  return rotation;
+}
+
+Eigen::Matrix3d expectedRotation() {
+  Eigen::Matrix3d rotation;
+  rotation << 0, 0, 1, 1, 0, 0, 0, 1, 0;
+  return rotation;
+}
+
+}  // namespace
 
 TEST(NodeAttributes, SemanticNodeAttributes) {
   // by default neither are populated
@@ -56,6 +81,74 @@ TEST(NodeAttributes, SemanticNodeAttributes) {
   // matrices should be registered
   attrs.semantic_feature = Eigen::MatrixXf(5, 3);
   EXPECT_TRUE(attrs.hasFeature());
+}
+
+TEST(NodeAttributes, TransformFromObject) {
+  ObjectNodeAttributes source;
+  source.position << 1, 2, 3;
+  source.bounding_box =
+      BoundingBox(Eigen::Vector3f(2, 4, 6), {1, 2, 3}, Eigen::Quaternionf::Identity());
+  source.world_R_object = objectRotation();
+  source.mesh_connections = {1, 2};
+  source.is_active = true;
+  source.semantic_label = 3;
+  ObjectNodeAttributes target;
+  target.mesh_connections = {7};
+  target.is_active = false;
+  target.last_update_time_ns = 99;
+  target.semantic_label = 12;
+  NodeAttributes& attributes = target;
+  for (size_t i = 0; i < 2; ++i) {
+    attributes.transform(rigidTransform(), &source);
+    EXPECT_TRUE(target.position.isApprox(Eigen::Vector3d(2, 6, 9)));
+    EXPECT_TRUE(target.bounding_box.world_P_center.isApprox(Eigen::Vector3f(2, 6, 9)));
+    EXPECT_TRUE(target.bounding_box.dimensions.isApprox(Eigen::Vector3f(2, 4, 6)));
+    EXPECT_TRUE(target.bounding_box.world_R_center.isApprox(
+        rigidTransform().rotation().cast<float>()));
+    EXPECT_TRUE(target.world_R_object.toRotationMatrix().isApprox(expectedRotation()));
+    EXPECT_EQ(target.mesh_connections, std::list<size_t>({7}));
+    EXPECT_FALSE(target.is_active);
+    EXPECT_EQ(target.last_update_time_ns, 99u);
+    EXPECT_EQ(target.semantic_label, 12u);
+  }
+
+  EXPECT_TRUE(source.position.isApprox(Eigen::Vector3d(1, 2, 3)));
+  EXPECT_TRUE(source.bounding_box.world_P_center.isApprox(Eigen::Vector3f(1, 2, 3)));
+  EXPECT_TRUE(source.world_R_object.toRotationMatrix().isApprox(objectRotation()));
+}
+
+TEST(NodeAttributes, TransformFromAgent) {
+  AgentNodeAttributes source;
+  source.position << 1, 2, 3;
+  source.world_R_body = objectRotation();
+  source.external_key = 1;
+  AgentNodeAttributes target;
+  target.external_key = 2;
+  target.transform(rigidTransform(), &source);
+  EXPECT_TRUE(target.position.isApprox(Eigen::Vector3d(2, 6, 9)));
+  EXPECT_TRUE(target.world_R_body.toRotationMatrix().isApprox(expectedRotation()));
+  EXPECT_EQ(target.external_key, 2u);
+  EXPECT_TRUE(source.world_R_body.toRotationMatrix().isApprox(objectRotation()));
+}
+
+TEST(NodeAttributes, TransformInPlace) {
+  ObjectNodeAttributes attrs;
+  attrs.position << 1, 2, 3;
+  attrs.bounding_box = BoundingBox(Eigen::Vector3f(2, 4, 6), {1, 2, 3});
+  attrs.world_R_object = objectRotation();
+  attrs.transform(rigidTransform());
+  EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(2, 6, 9)));
+  EXPECT_TRUE(attrs.bounding_box.world_P_center.isApprox(Eigen::Vector3f(2, 6, 9)));
+  EXPECT_TRUE(attrs.world_R_object.toRotationMatrix().isApprox(expectedRotation()));
+}
+
+TEST(NodeAttributes, RejectsIncompatibleSource) {
+  ObjectNodeAttributes target;
+  target.position << 1, 2, 3;
+  const auto original = target.clone();
+  const SemanticNodeAttributes source;
+  EXPECT_THROW(target.transform(rigidTransform(), &source), std::bad_cast);
+  EXPECT_EQ(target, *original);
 }
 
 }  // namespace spark_dsg

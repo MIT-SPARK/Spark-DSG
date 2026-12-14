@@ -123,8 +123,12 @@ NodeAttributes::Ptr SemanticNodeAttributes::clone() const {
   return std::make_unique<SemanticNodeAttributes>(*this);
 }
 
-void SemanticNodeAttributes::transform(const Eigen::Isometry3d& transform) {
-  NodeAttributes::transform(transform);
+void SemanticNodeAttributes::transform(const Eigen::Isometry3d& transform,
+                                       const NodeAttributes* source) {
+  const auto& original =
+      source ? dynamic_cast<const SemanticNodeAttributes&>(*source) : *this;
+  NodeAttributes::transform(transform, source);
+  bounding_box = original.bounding_box;
   bounding_box.transform(transform);
 }
 
@@ -205,10 +209,12 @@ NodeAttributes::Ptr ObjectNodeAttributes::clone() const {
   return std::make_unique<ObjectNodeAttributes>(*this);
 }
 
-void ObjectNodeAttributes::transform(const Eigen::Isometry3d& transform) {
-  SemanticNodeAttributes::transform(transform);
-  world_R_object =
-      Eigen::Quaterniond(transform.linear() * world_R_object.toRotationMatrix());
+void ObjectNodeAttributes::transform(const Eigen::Isometry3d& transform,
+                                     const NodeAttributes* source) {
+  const auto& original =
+      source ? dynamic_cast<const ObjectNodeAttributes&>(*source) : *this;
+  SemanticNodeAttributes::transform(transform, source);
+  world_R_object = transform.linear() * original.world_R_object;
 }
 
 std::ostream& ObjectNodeAttributes::fill_ostream(std::ostream& out) const {
@@ -443,9 +449,12 @@ NodeAttributes::Ptr AgentNodeAttributes::clone() const {
   return std::make_unique<AgentNodeAttributes>(*this);
 }
 
-void AgentNodeAttributes::transform(const Eigen::Isometry3d& transform) {
-  NodeAttributes::transform(transform);
-  world_R_body = transform.linear() * world_R_body;
+void AgentNodeAttributes::transform(const Eigen::Isometry3d& transform,
+                                    const NodeAttributes* source) {
+  const auto& original =
+      source ? dynamic_cast<const AgentNodeAttributes&>(*source) : *this;
+  NodeAttributes::transform(transform, source);
+  world_R_body = transform.linear() * original.world_R_body;
 }
 
 std::ostream& AgentNodeAttributes::fill_ostream(std::ostream& out) const {
