@@ -108,6 +108,21 @@ TEST(FileIoTests, LoadsLegacyObjectGeometry) {
   EXPECT_EQ(attrs.mesh.color(0), Color(255, 0, 0));
 }
 
+TEST(FileIoTests, LoadsLegacySurfacePlace) {
+  // Uses the 1.2.1 layout: a square surface without support count or size bound.
+  const auto path = std::filesystem::path(__FILE__).parent_path().parent_path() /
+                    "resources/surface_place_v121.sparkdsg";
+  const auto graph = SceneGraph::load(path);
+  ASSERT_NE(graph, nullptr);
+  ASSERT_EQ(graph->numNodes(), 1u);
+  const auto& attrs = graph->getNode(2).attributes<Place2dNodeAttributes>();
+  EXPECT_EQ(attrs.boundary.size(), 4u);
+  EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(0.5, 0.5, 0)));
+  EXPECT_TRUE(attrs.points.empty());
+  EXPECT_FALSE(attrs.num_support_points.has_value());
+  EXPECT_FALSE(attrs.max_extent.has_value());
+}
+
 TEST(FileIoTests, SaveLoadJson) {
   TempFile tmp_file;
   const std::string file_name = tmp_file.path + ".json";

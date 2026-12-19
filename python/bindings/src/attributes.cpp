@@ -136,6 +136,7 @@ void init_attributes(py::module_& m) {
       .def_readwrite("mesh_connections", &ObjectNodeAttributes::mesh_connections)
       .def(
           "mesh", [](ObjectNodeAttributes& attrs) { return &attrs.mesh; }, py::return_value_policy::reference_internal)
+      .def("set_mesh", [](ObjectNodeAttributes& attrs, const Mesh& mesh) { attrs.mesh = mesh; })
       .def_property(
           "world_R_object",
           [](const ObjectNodeAttributes& attrs) { return Quaternion(attrs.world_R_object); },
@@ -175,9 +176,12 @@ void init_attributes(py::module_& m) {
 
   py::class_<Place2dNodeAttributes, SemanticNodeAttributes>(m, "Place2dNodeAttributes")
       .def(py::init<>())
+      .def_readwrite("points", &Place2dNodeAttributes::points)
       .def_readwrite("mesh_connections", &Place2dNodeAttributes::mesh_connections)
       .def_readwrite("boundary_connections", &Place2dNodeAttributes::boundary_connections)
       .def_readwrite("boundary", &Place2dNodeAttributes::boundary)
+      .def_readwrite("num_support_points", &Place2dNodeAttributes::num_support_points)
+      .def_readwrite("max_extent", &Place2dNodeAttributes::max_extent)
       .def_readwrite("ellipse_centroid", &Place2dNodeAttributes::ellipse_centroid)
       .def_readwrite("ellipse_matrix_compress", &Place2dNodeAttributes::ellipse_matrix_compress)
       .def_readwrite("ellipse_matrix_expand", &Place2dNodeAttributes::ellipse_matrix_expand)

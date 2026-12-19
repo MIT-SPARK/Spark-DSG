@@ -36,6 +36,7 @@
 
 #include <Eigen/Core>
 #include <nlohmann/json.hpp>
+#include <optional>
 
 namespace spark_dsg {
 
@@ -68,6 +69,26 @@ void to_json(nlohmann::json& j, const EdgeAttributes& attrs);
 }  // namespace spark_dsg
 
 namespace nlohmann {
+
+template <typename T>
+struct adl_serializer<std::optional<T>> {
+  static void to_json(json& record, const std::optional<T>& value) {
+    if (value) {
+      record = *value;
+    } else {
+      record = nullptr;
+    }
+  }
+
+  static void from_json(const json& record, std::optional<T>& value) {
+    if (record.is_null()) {
+      value.reset();
+      return;
+    }
+
+    value = record.get<T>();
+  }
+};
 
 template <typename Scalar, int Rows, int Cols>
 struct adl_serializer<Eigen::Matrix<Scalar, Rows, Cols>> {

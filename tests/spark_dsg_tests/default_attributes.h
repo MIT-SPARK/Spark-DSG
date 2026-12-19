@@ -64,6 +64,25 @@ inline PlaceNodeAttributes getPlaceNodeAttributes() {
   return expected;
 }
 
+inline Place2dNodeAttributes getPlace2dNodeAttributes() {
+  Place2dNodeAttributes expected;
+  expected.position << 0.5, 0.5, 0;
+  expected.boundary = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}};
+  expected.ellipse_centroid = expected.position;
+  expected.ellipse_matrix_compress = Eigen::Matrix2d::Identity();
+  expected.ellipse_matrix_expand = Eigen::Matrix2d::Identity();
+  expected.points = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}};
+  expected.mesh_connections = {2, 4, 6};
+  expected.boundary_connections = {2, 4};
+  expected.min_mesh_index = 2;
+  expected.max_mesh_index = 6;
+  expected.need_finish_merge = true;
+  expected.has_active_mesh_indices = true;
+  expected.num_support_points = 4;
+  expected.max_extent = 3.0;
+  return expected;
+}
+
 inline KhronosObjectAttributes getKhronosObjectAttributes() {
   KhronosObjectAttributes expected;
   expected.first_observed_ns = {0, 1, 2};

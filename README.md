@@ -61,6 +61,20 @@ This repository is a valid ROS package and should build if placed in a workspace
 
 ### Loading old scene graph files
 
+#### Files older than 1.2.2
+
+As of version `1.2.3` of this package (to be released), attribute fields pointing to mesh vertex indices will be dropped.
+To preserve node geometry derived from the background mesh, run the upgrade script using the bindings for version `1.2.2`:
+
+```bash
+python scripts/upgrade_geometry.py old_scene_graph.json upgraded_scene_graph.json
+```
+
+> :warning:**Warning**<br>
+> The input must include its background mesh. Face information will not be populated for the objects.
+
+#### Files older than 1.1.2
+
 As of version `1.2.0` of this package, serialization support has been dropped for versions older than `1.1.2`, and files saved in this serialization format will not be loaded.
 You can use these files by upgrading the serialization format with an older version of this package.
 The most straigthforward way to do this is to install version `1.1.2` or `1.1.3` from PyPi into a virtual environment and manually upgrade.
