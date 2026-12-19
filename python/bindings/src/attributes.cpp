@@ -178,6 +178,8 @@ void init_attributes(py::module_& m) {
       .def_readwrite("mesh_connections", &Place2dNodeAttributes::mesh_connections)
       .def_readwrite("boundary_connections", &Place2dNodeAttributes::boundary_connections)
       .def_readwrite("boundary", &Place2dNodeAttributes::boundary)
+      .def_readwrite("num_support_points", &Place2dNodeAttributes::num_support_points)
+      .def_readwrite("max_extent", &Place2dNodeAttributes::max_extent)
       .def_readwrite("ellipse_centroid", &Place2dNodeAttributes::ellipse_centroid)
       .def_readwrite("ellipse_matrix_compress", &Place2dNodeAttributes::ellipse_matrix_compress)
       .def_readwrite("ellipse_matrix_expand", &Place2dNodeAttributes::ellipse_matrix_expand)

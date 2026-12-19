@@ -604,6 +604,8 @@ class PartitionId:
     def __init__(self, arg0: str) -> None: ...
 
 class Place2dNodeAttributes(SemanticNodeAttributes):
+    num_support_points: int | None
+    max_extent: float | None
     has_active_mesh_indices: bool
     need_finish_merge: bool
     def __init__(self) -> None: ...

@@ -233,6 +233,9 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Place2dNodeAttributes();
   virtual ~Place2dNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
+  //! Transform geometry; the projected ellipse must remain nondegenerate.
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
   //! Mesh vertices that are closest to this place
   std::list<size_t> mesh_connections;
@@ -246,6 +249,10 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Eigen::Matrix<double, 2, 2> ellipse_matrix_compress;
   //! Shape matrix for plotting ellipsoid
   Eigen::Matrix<double, 2, 2> ellipse_matrix_expand;
+  //! Number of source geometry points represented by this place, if known.
+  std::optional<size_t> num_support_points;
+  //! Maximum fitted footprint side length in metres, if specified.
+  std::optional<double> max_extent;
   //! Minimum vertex index of associated mesh vertices
   size_t min_mesh_index;
   //! Max vertex index of associated mesh vertices

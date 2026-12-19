@@ -398,3 +398,25 @@ def test_object_geometry_access():
     for attrs in [dsg.ObjectNodeAttributes(), dsg.KhronosObjectAttributes()]:
         attrs.mesh().set_vertices(vertices)
         np.testing.assert_allclose(attrs.mesh().get_vertices(), vertices)
+
+
+@pytest.mark.parametrize("extension", ["json", "sparkdsg"])
+def test_surface_attributes_roundtrip(tmp_path, extension):
+    """Surface support and bounds survive serialization, including missing values."""
+    graph = dsg.SceneGraph()
+    layer = dsg.DsgLayers.name_to_layer_id(dsg.DsgLayers.MESH_PLACES)
+    graph.add_layer(layer.layer, layer.partition, dsg.DsgLayers.MESH_PLACES)
+    assert graph.add_node(dsg.DsgLayers.MESH_PLACES, 0, dsg.Place2dNodeAttributes())
+    attrs = dsg.Place2dNodeAttributes()
+    attrs.num_support_points = 12
+    attrs.max_extent = 3.0
+    assert graph.add_node(dsg.DsgLayers.MESH_PLACES, 1, attrs)
+    path = tmp_path / f"places.{extension}"
+    graph.save(path)
+    restored = dsg.SceneGraph.load(path)
+    unspecified = restored.get_node(0).attributes
+    specified = restored.get_node(1).attributes
+    assert unspecified.num_support_points is None
+    assert unspecified.max_extent is None
+    assert specified.num_support_points == 12
+    assert specified.max_extent == 3.0
