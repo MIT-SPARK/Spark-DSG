@@ -310,12 +310,11 @@ void BoundingBox::transform(const Eigen::Isometry3d& transform) {
   world_P_center = transform.cast<float>() * world_P_center;
   if (type == Type::AABB) {
     world_R_center = rotation;
-    if (rotation != Eigen::Matrix3f::Identity()) {
-      type = Type::OBB;
-    }
   } else {
     world_R_center = rotation * world_R_center;
   }
+
+  type = Type::OBB;
 }
 
 bool BoundingBox::operator==(const BoundingBox& other) const {

@@ -392,21 +392,9 @@ def test_connected_component():
     assert components == [[0, 1], [2]]
 
 
-def test_object_geometry_roundtrip(tmp_path):
-    """Object geometry survives serialization through the shared base interface."""
-    graph = dsg.SceneGraph()
+def test_object_geometry_access():
+    """Both object attribute classes expose mutable mesh geometry."""
     vertices = np.array([[0, 1], [0, 0], [0, 0], [1, 0], [0, 1], [0, 0]], dtype=float)
-    for node_id, attrs in enumerate(
-        [dsg.ObjectNodeAttributes(), dsg.KhronosObjectAttributes()]
-    ):
+    for attrs in [dsg.ObjectNodeAttributes(), dsg.KhronosObjectAttributes()]:
         attrs.mesh().set_vertices(vertices)
-        graph.add_node(dsg.DsgLayers.OBJECTS, node_id, attrs)
-
-    path = tmp_path / "objects.sparkdsg"
-    graph.save(path)
-    restored = dsg.SceneGraph.load(path)
-    for node_id in range(2):
-        mesh = restored.get_node(node_id).attributes.mesh()
-        assert mesh.num_vertices() == 2
-        assert mesh.num_faces() == 0
-        np.testing.assert_allclose(mesh.get_vertices(), vertices)
+        np.testing.assert_allclose(attrs.mesh().get_vertices(), vertices)

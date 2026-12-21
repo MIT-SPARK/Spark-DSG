@@ -462,4 +462,27 @@ TEST(BoundingBoxTests, RotatesAxisAlignedBox) {
   }
 }
 
+TEST(BoundingBoxTests, IdentityProducesOrientedBox) {
+  BoundingBox box(Eigen::Vector3f(2, 4, 6), Eigen::Vector3f(1, 2, 3));
+  box.transform(Eigen::Isometry3d::Identity());
+  EXPECT_EQ(box.type, BoundingBox::Type::OBB);
+  EXPECT_EQ(box.world_P_center, Eigen::Vector3f(1, 2, 3));
+  EXPECT_EQ(box.world_R_center, Eigen::Matrix3f::Identity());
+}
+
+TEST(BoundingBoxTests, RotatesYawAdjustedBox) {
+  BoundingBox box(Eigen::Vector3f(2, 4, 6), Eigen::Vector3f(1, 2, 3), 0.5f);
+  const auto original = box.corners();
+  auto transform = Eigen::Isometry3d::Identity();
+  transform.linear() << 1, 0, 0, 0, 0, -1, 0, 1, 0;
+  box.transform(transform);
+  EXPECT_EQ(box.type, BoundingBox::Type::OBB);
+  const auto corners = box.corners();
+  for (size_t i = 0; i < corners.size(); ++i) {
+    const Eigen::Vector3f expected =
+        (transform * original[i].cast<double>()).cast<float>();
+    EXPECT_TRUE(corners[i].isApprox(expected));
+  }
+}
+
 }  // namespace spark_dsg

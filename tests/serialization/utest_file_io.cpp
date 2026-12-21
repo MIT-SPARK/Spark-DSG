@@ -92,6 +92,7 @@ void testSaveLoad(const std::string& file_name) {
 }
 
 TEST(FileIoTests, LoadsLegacyObjectGeometry) {
+  // Saved with Spark-DSG 1.2.0: an empty object and a Khronos colored triangle.
   const auto path = std::filesystem::path(__FILE__).parent_path().parent_path() /
                     "resources/object_geometry_v120.sparkdsg";
   const auto graph = SceneGraph::load(path);
