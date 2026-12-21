@@ -256,8 +256,8 @@ void Mesh::transform(const Eigen::Isometry3f& transform) {
 }
 
 bool Mesh::append(const Mesh& other) {
-  if (has_colors != other.has_colors && has_timestamps != other.has_timestamps &&
-      has_labels != other.has_labels &&
+  if (has_colors != other.has_colors || has_timestamps != other.has_timestamps ||
+      has_labels != other.has_labels ||
       has_first_seen_stamps != other.has_first_seen_stamps) {
     return false;
   }

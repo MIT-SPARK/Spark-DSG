@@ -133,7 +133,7 @@ TEST(MemoryUsage, NodeAttributes) {
 
   // Object noed attributes.
   ObjectNodeAttributes obj_attrs;
-  expected_size = 271;
+  expected_size = 305;
   EXPECT_EQ(obj_attrs.memoryUsage(), expected_size);
   obj_attrs.mesh_connections.resize(500);
 

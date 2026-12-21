@@ -90,6 +90,8 @@ TEST(NodeAttributes, TransformFromObject) {
       BoundingBox(Eigen::Vector3f(2, 4, 6), {1, 2, 3}, Eigen::Quaternionf::Identity());
   source.world_R_object = objectRotation();
   source.mesh_connections = {1, 2};
+  source.mesh.points = {{-1, 0, 0}, {1, 0, 0}};
+  source.mesh.colors = {Color(1, 2, 3), Color(4, 5, 6)};
   source.is_active = true;
   source.semantic_label = 3;
   ObjectNodeAttributes target;
@@ -106,6 +108,9 @@ TEST(NodeAttributes, TransformFromObject) {
     EXPECT_TRUE(target.bounding_box.world_R_center.isApprox(
         rigidTransform().rotation().cast<float>()));
     EXPECT_TRUE(target.world_R_object.toRotationMatrix().isApprox(expectedRotation()));
+    EXPECT_EQ(target.mesh, source.mesh);
+    EXPECT_TRUE(target.bounding_box.pointToWorldFrame(target.mesh.pos(0))
+                    .isApprox(Eigen::Vector3f(2, 5, 9)));
     EXPECT_EQ(target.mesh_connections, std::list<size_t>({7}));
     EXPECT_FALSE(target.is_active);
     EXPECT_EQ(target.last_update_time_ns, 99u);
@@ -136,10 +141,16 @@ TEST(NodeAttributes, TransformInPlace) {
   attrs.position << 1, 2, 3;
   attrs.bounding_box = BoundingBox(Eigen::Vector3f(2, 4, 6), {1, 2, 3});
   attrs.world_R_object = objectRotation();
+  attrs.mesh.points = {{-1, 0, 0}, {1, 0, 0}};
+  attrs.mesh.colors = {Color(1, 2, 3), Color(4, 5, 6)};
+  const auto geometry = attrs.mesh;
   attrs.transform(rigidTransform());
   EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(2, 6, 9)));
   EXPECT_TRUE(attrs.bounding_box.world_P_center.isApprox(Eigen::Vector3f(2, 6, 9)));
   EXPECT_TRUE(attrs.world_R_object.toRotationMatrix().isApprox(expectedRotation()));
+  EXPECT_EQ(attrs.mesh, geometry);
+  EXPECT_TRUE(attrs.bounding_box.pointToWorldFrame(attrs.mesh.pos(0))
+                  .isApprox(Eigen::Vector3f(2, 5, 9)));
 }
 
 TEST(NodeAttributes, RejectsIncompatibleSource) {

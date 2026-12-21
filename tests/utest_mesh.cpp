@@ -148,4 +148,17 @@ TEST(MeshTests, append) {
   }
 }
 
+TEST(MeshTests, RejectsDifferentVertexFields) {
+  Mesh destination(false, false, false, false);
+  destination.resizeVertices(1);
+  destination.setPos(0, Eigen::Vector3f::Zero());
+  Mesh source(true, false, false, false);
+  source.resizeVertices(1);
+  source.setPos(0, Eigen::Vector3f(1, 2, 3));
+  source.setColor(0, Color(255, 0, 0));
+  EXPECT_FALSE(destination.append(source));
+  ASSERT_EQ(destination.numVertices(), 1u);
+  EXPECT_TRUE(destination.pos(0).isZero());
+}
+
 }  // namespace spark_dsg

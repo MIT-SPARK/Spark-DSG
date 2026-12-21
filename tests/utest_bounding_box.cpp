@@ -446,4 +446,20 @@ TEST(BoundingBoxTests, Merge2DCorrect) {
   EXPECT_EQ(Eigen::Vector3f(0.5, 0.5, 0.0), result.world_P_center);
 }
 
+TEST(BoundingBoxTests, RotatesAxisAlignedBox) {
+  BoundingBox box(Eigen::Vector3f(2, 4, 6), Eigen::Vector3f(1, 2, 3));
+  const auto original = box.corners();
+  Eigen::Isometry3d transform = Eigen::Isometry3d::Identity();
+  transform.linear() << 0, -1, 0, 1, 0, 0, 0, 0, 1;
+  transform.translation() << 4, 5, 6;
+  box.transform(transform);
+  EXPECT_EQ(box.type, BoundingBox::Type::OBB);
+  const auto corners = box.corners();
+  for (size_t i = 0; i < corners.size(); ++i) {
+    const Eigen::Vector3f expected =
+        (transform * original[i].cast<double>()).cast<float>();
+    EXPECT_TRUE(corners[i].isApprox(expected));
+  }
+}
+
 }  // namespace spark_dsg

@@ -33,6 +33,8 @@ inline ObjectNodeAttributes getObjectNodeAttributes() {
   expected.semantic_label = 13;
   expected.registered = true;
   expected.world_R_object = Eigen::Quaterniond(0.0, 0.0, 1.0, 0.0);
+  expected.mesh.points = {{-1, 0, 0}, {1, 0, 0}};
+  expected.mesh.colors = {Color(1, 2, 3), Color(4, 5, 6)};
   return expected;
 }
 

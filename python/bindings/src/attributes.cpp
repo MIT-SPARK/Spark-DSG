@@ -134,6 +134,8 @@ void init_attributes(py::module_& m) {
       .def(py::init<>())
       .def_readwrite("registered", &ObjectNodeAttributes::registered)
       .def_readwrite("mesh_connections", &ObjectNodeAttributes::mesh_connections)
+      .def(
+          "mesh", [](ObjectNodeAttributes& attrs) { return &attrs.mesh; }, py::return_value_policy::reference_internal)
       .def_property(
           "world_R_object",
           [](const ObjectNodeAttributes& attrs) { return Quaternion(attrs.world_R_object); },
@@ -143,10 +145,6 @@ void init_attributes(py::module_& m) {
       .def(py::init<>())
       .def_readonly("first_observed_ns", &KhronosObjectAttributes::first_observed_ns)
       .def_readonly("last_observed_ns", &KhronosObjectAttributes::last_observed_ns)
-      .def(
-          "mesh",
-          [](const KhronosObjectAttributes& attrs) { return &attrs.mesh; },
-          py::return_value_policy::reference_internal)
       .def_readonly("trajectory_timestamps", &KhronosObjectAttributes::trajectory_timestamps)
       .def_readonly("trajectory_positions", &KhronosObjectAttributes::trajectory_positions)
       .def_readonly("dynamic_object_points", &KhronosObjectAttributes::dynamic_object_points)
