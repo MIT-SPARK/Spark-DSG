@@ -306,8 +306,15 @@ float BoundingBox::computeIoUApprox(const BoundingBox& other, size_t samples) co
 }
 
 void BoundingBox::transform(const Eigen::Isometry3d& transform) {
+  const Eigen::Matrix3f rotation = transform.rotation().cast<float>();
   world_P_center = transform.cast<float>() * world_P_center;
-  world_R_center = transform.rotation().cast<float>() * world_R_center;
+  if (type == Type::AABB) {
+    world_R_center = rotation;
+  } else {
+    world_R_center = rotation * world_R_center;
+  }
+
+  type = Type::OBB;
 }
 
 bool BoundingBox::operator==(const BoundingBox& other) const {

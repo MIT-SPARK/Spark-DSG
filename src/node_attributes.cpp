@@ -202,6 +202,7 @@ bool SemanticNodeAttributes::is_equal(const NodeAttributes& other) const {
 
 ObjectNodeAttributes::ObjectNodeAttributes()
     : SemanticNodeAttributes(),
+      mesh(true, false, false),
       registered(false),
       world_R_object(Eigen::Quaterniond::Identity()) {}
 
@@ -215,10 +216,13 @@ void ObjectNodeAttributes::transform(const Eigen::Isometry3d& transform,
       source ? dynamic_cast<const ObjectNodeAttributes&>(*source) : *this;
   SemanticNodeAttributes::transform(transform, source);
   world_R_object = transform.linear() * original.world_R_object;
+  mesh = original.mesh;
 }
 
 std::ostream& ObjectNodeAttributes::fill_ostream(std::ostream& out) const {
   SemanticNodeAttributes::fill_ostream(out);
+  out << "\n  - mesh: " << mesh.numVertices() << " vertices, " << mesh.numFaces()
+      << " faces";
   out << "\n  - mesh_connections: " << mesh_connections.size();
   out << "\n  - registered?: " << (registered ? "yes" : "no");
   out << "\n  - world_R_object: " << "{w: " << world_R_object.w() << ", "
@@ -232,6 +236,9 @@ void ObjectNodeAttributes::serialization_info() {
   serialization::field("mesh_connections", mesh_connections);
   serialization::field("registered", registered);
   serialization::field("world_R_object", world_R_object);
+  if (io::GlobalInfo::loadedVersion() >= io::Version(1, 2, 1)) {
+    serialization::field("mesh", mesh);
+  }
 }
 
 template <typename Scalar>
@@ -251,7 +258,7 @@ bool ObjectNodeAttributes::is_equal(const NodeAttributes& other) const {
     return false;
   }
 
-  return mesh_connections == derived->mesh_connections &&
+  return mesh == derived->mesh && mesh_connections == derived->mesh_connections &&
          registered == derived->registered &&
          quaternionsEqual(world_R_object, derived->world_R_object);
 }
@@ -492,24 +499,22 @@ bool AgentNodeAttributes::is_equal(const NodeAttributes& other) const {
          observed_semantic_labels == derived->observed_semantic_labels;
 }
 
-KhronosObjectAttributes::KhronosObjectAttributes() : mesh(true, false, false) {}
-
 NodeAttributes::Ptr KhronosObjectAttributes::clone() const {
   return std::make_unique<KhronosObjectAttributes>(*this);
 }
 
 std::ostream& KhronosObjectAttributes::fill_ostream(std::ostream& out) const {
-  SemanticNodeAttributes::fill_ostream(out);
+  ObjectNodeAttributes::fill_ostream(out);
   out << "\n  - first_observed_ns: ";
   for (uint64_t t : first_observed_ns) {
     out << t << " ";
   }
+
   out << "\n  - last_observed_ns: ";
   for (uint64_t t : last_observed_ns) {
     out << t << " ";
   }
-  out << "\n  - mesh: " << mesh.numVertices() << " vertices, " << mesh.numFaces()
-      << " faces";
+
   return out;
 }
 
@@ -521,7 +526,9 @@ void KhronosObjectAttributes::serialization_info() {
   serialization::field("trajectory_timestamps", trajectory_timestamps);
   serialization::field("dynamic_object_points", dynamic_object_points);
   serialization::field("details", details);
-  serialization::field("mesh", mesh);
+  if (io::GlobalInfo::loadedVersion() < io::Version(1, 2, 1)) {
+    serialization::field("mesh", mesh);
+  }
 }
 
 bool KhronosObjectAttributes::is_equal(const NodeAttributes& other) const {
@@ -535,7 +542,7 @@ bool KhronosObjectAttributes::is_equal(const NodeAttributes& other) const {
   }
 
   return first_observed_ns == derived->first_observed_ns &&
-         last_observed_ns == derived->last_observed_ns && mesh == derived->mesh &&
+         last_observed_ns == derived->last_observed_ns &&
          trajectory_positions == derived->trajectory_positions &&
          dynamic_object_points == derived->dynamic_object_points &&
          details == derived->details;

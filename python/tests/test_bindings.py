@@ -390,3 +390,11 @@ def test_connected_component():
 
     components = G.get_layer(dsg.DsgLayers.PLACES).connected_components()
     assert components == [[0, 1], [2]]
+
+
+def test_object_geometry_access():
+    """Both object attribute classes expose mutable mesh geometry."""
+    vertices = np.array([[0, 1], [0, 0], [0, 0], [1, 0], [0, 1], [0, 0]], dtype=float)
+    for attrs in [dsg.ObjectNodeAttributes(), dsg.KhronosObjectAttributes()]:
+        attrs.mesh().set_vertices(vertices)
+        np.testing.assert_allclose(attrs.mesh().get_vertices(), vertices)

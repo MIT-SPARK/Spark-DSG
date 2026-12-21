@@ -220,7 +220,7 @@ struct BoundingBox {
   float computeIoUApprox(const BoundingBox& other, size_t samples = 1000) const;
 
   /**
-   * @brief Transform the bounding box.
+   * @brief Transform the bounding box and set its type to OBB.
    * @param transform The transform to apply.
    */
   void transform(const Eigen::Isometry3d& transform);

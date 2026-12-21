@@ -113,8 +113,8 @@ struct SemanticNodeAttributes : public NodeAttributes {
  * @brief Additional node attributes for an object
  *
  * In addition to the normal semantic properties, an object also potentially has
- * a pose, a collection of vertices that it is comprised of in the mesh, and a
- * bounding box.
+ * a pose, object geometry, references to background-mesh vertices, and a bounding
+ * box.
  */
 struct ObjectNodeAttributes : public SemanticNodeAttributes {
  public:
@@ -128,6 +128,8 @@ struct ObjectNodeAttributes : public SemanticNodeAttributes {
   void transform(const Eigen::Isometry3d& transform,
                  const NodeAttributes* source = nullptr) override;
 
+  //! Object geometry in the bounding-box frame; faces may be empty.
+  Mesh mesh;
   //! Mesh vertex connections
   std::list<size_t> mesh_connections;
   //! Whether or not the object is known (and registered)
@@ -299,7 +301,7 @@ struct KhronosObjectAttributes : public ObjectNodeAttributes {
   //! desired pointer type of node
   using Ptr = std::unique_ptr<KhronosObjectAttributes>;
 
-  KhronosObjectAttributes();
+  KhronosObjectAttributes() = default;
   virtual ~KhronosObjectAttributes() = default;
   NodeAttributes::Ptr clone() const override;
 
@@ -307,10 +309,6 @@ struct KhronosObjectAttributes : public ObjectNodeAttributes {
   // Sequence of observation starts and ends.
   std::vector<uint64_t> first_observed_ns;
   std::vector<uint64_t> last_observed_ns;
-
-  // Mesh of the object. Positions of vertices are relative to the object bounding box
-  // origin.
-  Mesh mesh;
 
   // If the object is considered dynamic, store the trajectory of the object.
   // NOTE(lschmid): Currently dynamic and static objects just have the
