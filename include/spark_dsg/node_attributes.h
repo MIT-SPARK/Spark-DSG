@@ -249,7 +249,7 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Eigen::Matrix<double, 2, 2> ellipse_matrix_expand;
   //! Number of source geometry points represented by this place, if known.
   std::optional<size_t> num_support_points;
-  //! Maximum fitted footprint side length in metres, if specified.
+  //! Maximum fitted footprint side length in meters, if specified.
   std::optional<double> max_extent;
 
  protected:
