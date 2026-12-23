@@ -364,11 +364,7 @@ Place2dNodeAttributes::Place2dNodeAttributes()
     : SemanticNodeAttributes(),
       ellipse_centroid(Eigen::Vector3d::Zero()),
       ellipse_matrix_compress(Eigen::Matrix2d::Zero()),
-      ellipse_matrix_expand(Eigen::Matrix2d::Zero()),
-      min_mesh_index(0),
-      max_mesh_index(0),
-      need_finish_merge(false),
-      has_active_mesh_indices(false) {}
+      ellipse_matrix_expand(Eigen::Matrix2d::Zero()) {}
 
 NodeAttributes::Ptr Place2dNodeAttributes::clone() const {
   return std::make_unique<Place2dNodeAttributes>(*this);
@@ -380,7 +376,12 @@ void Place2dNodeAttributes::transform(const Eigen::Isometry3d& transform,
       source ? dynamic_cast<const Place2dNodeAttributes&>(*source) : *this;
   SemanticNodeAttributes::transform(transform, source);
   if (source) {
+    points = original.points;
     boundary = original.boundary;
+  }
+
+  for (auto& point : points) {
+    point = (transform * point.cast<double>()).cast<float>();
   }
 
   for (auto& point : boundary) {
@@ -404,6 +405,12 @@ std::ostream& Place2dNodeAttributes::fill_ostream(std::ostream& out) const {
 void Place2dNodeAttributes::serialization_info() {
   SemanticNodeAttributes::serialization_info();
   const auto& version = io::GlobalInfo::loadedVersion();
+  std::list<size_t> mesh_connections;
+  std::vector<size_t> boundary_connections;
+  size_t min_mesh_index = 0;
+  size_t max_mesh_index = 0;
+  bool need_finish_merge = false;
+  bool has_active_mesh_indices = false;
   if (version < io::Version(1, 1, 4)) {
     io::GlobalInfo::warnOutdated();
     serialization::field("boundary", boundary);
@@ -430,21 +437,30 @@ void Place2dNodeAttributes::serialization_info() {
     }
     serialization::field("has_active_mesh_indices", has_active_mesh_indices);
   } else {
-    serialization::field("mesh_connections", mesh_connections);
-    serialization::field("boundary_connections", boundary_connections);
+    if (version < io::Version(1, 2, 3)) {
+      serialization::field("mesh_connections", mesh_connections);
+      serialization::field("boundary_connections", boundary_connections);
+    }
+
     serialization::field("boundary", boundary);
     serialization::field("ellipse_centroid", ellipse_centroid);
     serialization::field("ellipse_matrix_compress", ellipse_matrix_compress);
     serialization::field("ellipse_matrix_expand", ellipse_matrix_expand);
-    serialization::field("min_mesh_index", min_mesh_index);
-    serialization::field("max_mesh_index", max_mesh_index);
-    serialization::field("need_finish_merge", need_finish_merge);
-    serialization::field("has_active_mesh_indices", has_active_mesh_indices);
+    if (version < io::Version(1, 2, 3)) {
+      serialization::field("min_mesh_index", min_mesh_index);
+      serialization::field("max_mesh_index", max_mesh_index);
+      serialization::field("need_finish_merge", need_finish_merge);
+      serialization::field("has_active_mesh_indices", has_active_mesh_indices);
+    }
   }
 
   if (version >= io::Version(1, 2, 2)) {
     serialization::field("num_support_points", num_support_points);
     serialization::field("max_extent", max_extent);
+  }
+
+  if (version >= io::Version(1, 2, 3)) {
+    serialization::field("points", points);
   }
 }
 
@@ -458,16 +474,10 @@ bool Place2dNodeAttributes::is_equal(const NodeAttributes& other) const {
     return false;
   }
 
-  return mesh_connections == derived->mesh_connections &&
-         boundary_connections == derived->boundary_connections &&
-         boundary == derived->boundary &&
+  return points == derived->points && boundary == derived->boundary &&
          ellipse_centroid == derived->ellipse_centroid &&
          ellipse_matrix_compress == derived->ellipse_matrix_compress &&
          ellipse_matrix_expand == derived->ellipse_matrix_expand &&
-         min_mesh_index == derived->min_mesh_index &&
-         max_mesh_index == derived->max_mesh_index &&
-         need_finish_merge == derived->need_finish_merge &&
-         has_active_mesh_indices == derived->has_active_mesh_indices &&
          num_support_points == derived->num_support_points &&
          max_extent == derived->max_extent;
 }

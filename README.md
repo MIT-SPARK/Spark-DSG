@@ -59,6 +59,13 @@ python -m http.server  # to serve them locally
 
 This repository is a valid ROS package and should build if placed in a workspace.
 
+### Surface place geometry
+
+`Place2dNodeAttributes.points` contains surface support samples in the graph coordinate frame.
+`boundary` describes the clipped footprint; support samples shared across tile seams can lie outside it.
+Surface places do not reference the graph mesh.
+Files saved before version `1.2.3` retain their boundary when loaded, with empty support geometry.
+
 ### Loading old scene graph files
 
 As of version `1.2.0` of this package, serialization support has been dropped for versions older than `1.1.2`, and files saved in this serialization format will not be loaded.

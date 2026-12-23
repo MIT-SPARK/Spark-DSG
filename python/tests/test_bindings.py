@@ -408,6 +408,7 @@ def test_surface_attributes_roundtrip(tmp_path, extension):
     graph.add_layer(layer.layer, layer.partition, dsg.DsgLayers.MESH_PLACES)
     assert graph.add_node(dsg.DsgLayers.MESH_PLACES, 0, dsg.Place2dNodeAttributes())
     attrs = dsg.Place2dNodeAttributes()
+    attrs.points = [np.array([1, 2, 3], dtype=np.float32)]
     attrs.num_support_points = 12
     attrs.max_extent = 3.0
     assert graph.add_node(dsg.DsgLayers.MESH_PLACES, 1, attrs)
@@ -418,5 +419,6 @@ def test_surface_attributes_roundtrip(tmp_path, extension):
     specified = restored.get_node(1).attributes
     assert unspecified.num_support_points is None
     assert unspecified.max_extent is None
+    np.testing.assert_allclose(specified.points, [[1, 2, 3]])
     assert specified.num_support_points == 12
     assert specified.max_extent == 3.0

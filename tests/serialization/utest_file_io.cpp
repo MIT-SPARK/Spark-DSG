@@ -118,6 +118,7 @@ TEST(FileIoTests, LoadsLegacySurfacePlace) {
   const auto& attrs = graph->getNode(2).attributes<Place2dNodeAttributes>();
   EXPECT_EQ(attrs.boundary.size(), 4u);
   EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(0.5, 0.5, 0)));
+  EXPECT_TRUE(attrs.points.empty());
   EXPECT_FALSE(attrs.num_support_points.has_value());
   EXPECT_FALSE(attrs.max_extent.has_value());
 }

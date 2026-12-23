@@ -71,6 +71,7 @@ inline Place2dNodeAttributes getPlace2dNodeAttributes() {
   expected.ellipse_centroid = expected.position;
   expected.ellipse_matrix_compress = Eigen::Matrix2d::Identity();
   expected.ellipse_matrix_expand = Eigen::Matrix2d::Identity();
+  expected.points = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}};
   expected.num_support_points = 4;
   expected.max_extent = 3.0;
   return expected;

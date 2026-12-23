@@ -175,18 +175,13 @@ void init_attributes(py::module_& m) {
 
   py::class_<Place2dNodeAttributes, SemanticNodeAttributes>(m, "Place2dNodeAttributes")
       .def(py::init<>())
-      .def_readwrite("mesh_connections", &Place2dNodeAttributes::mesh_connections)
-      .def_readwrite("boundary_connections", &Place2dNodeAttributes::boundary_connections)
       .def_readwrite("boundary", &Place2dNodeAttributes::boundary)
       .def_readwrite("num_support_points", &Place2dNodeAttributes::num_support_points)
       .def_readwrite("max_extent", &Place2dNodeAttributes::max_extent)
       .def_readwrite("ellipse_centroid", &Place2dNodeAttributes::ellipse_centroid)
       .def_readwrite("ellipse_matrix_compress", &Place2dNodeAttributes::ellipse_matrix_compress)
       .def_readwrite("ellipse_matrix_expand", &Place2dNodeAttributes::ellipse_matrix_expand)
-      .def_readwrite("min_mesh_index", &Place2dNodeAttributes::min_mesh_index)
-      .def_readwrite("max_mesh_index", &Place2dNodeAttributes::max_mesh_index)
-      .def_readwrite("need_finish_merge", &Place2dNodeAttributes::need_finish_merge)
-      .def_readwrite("has_active_mesh_indices", &Place2dNodeAttributes::has_active_mesh_indices);
+      .def_readwrite("points", &Place2dNodeAttributes::points);
 
   py::enum_<TraversabilityState>(m, "TraversabilityState")
       .value("UNKNOWN", TraversabilityState::UNKNOWN)
