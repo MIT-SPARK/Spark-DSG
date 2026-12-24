@@ -59,26 +59,23 @@ python -m http.server  # to serve them locally
 
 This repository is a valid ROS package and should build if placed in a workspace.
 
-### Surface place geometry
-
-`Place2dNodeAttributes.points` contains surface support samples in the graph coordinate frame.
-`boundary` describes the clipped footprint; support samples shared across tile seams can lie outside it.
-Surface places retain their mesh connection fields for compatibility.
-
 ### Loading old scene graph files
 
-Use the separate geometry upgrade script with the Spark DSG `1.2.2` Python package:
+#### Geometry from mesh connections
+
+To populate surface-place and object geometry from mesh connections, run the upgrade script from this checkout using its Spark DSG `1.2.2` Python bindings:
 
 ```bash
 python scripts/upgrade_geometry.py old_scene_graph.json upgraded_scene_graph.sparkdsg
 ```
 
-The script loads a supported scene graph and rebuilds point geometry for every surface place or object that still has mesh connections, then saves the result with its background mesh.
-Object points use the bounding-box frame; surface points use graph coordinates.
-Object vertex properties, surface boundaries, and mesh connection fields are retained.
-Existing geometry on connected nodes is replaced; nodes without connections are unchanged.
-The input must include the background mesh.
-Loading a graph normally does not upgrade its geometry.
+The script retains the background mesh, mesh connections, and surface boundaries.
+Surface-place points use graph coordinates; object points use bounding-box coordinates.
+
+> **Warning:** The input must include its background mesh.
+> Existing support points and object geometry on connected nodes are replaced; object faces are discarded.
+
+#### Files older than 1.1.2
 
 As of version `1.2.0` of this package, serialization support has been dropped for versions older than `1.1.2`, and files saved in this serialization format will not be loaded.
 You can use these files by upgrading the serialization format with an older version of this package.
