@@ -61,19 +61,17 @@ This repository is a valid ROS package and should build if placed in a workspace
 
 ### Loading old scene graph files
 
-#### Geometry from mesh connections
+#### Files older than 1.2.2
 
-To populate surface-place and object geometry from mesh connections, run the upgrade script from this checkout using its Spark DSG `1.2.2` Python bindings:
+As of version `1.2.3` of this package (to be released), attribute fields pointing to mesh vertex indices will be dropped.
+To preserve node geometry derived from the background mesh, run the upgrade script using the bindings for version `1.2.2`:
 
 ```bash
-python scripts/upgrade_geometry.py old_scene_graph.json upgraded_scene_graph.sparkdsg
+python scripts/upgrade_geometry.py old_scene_graph.json upgraded_scene_graph.json
 ```
 
-The script retains the background mesh, mesh connections, and surface boundaries.
-Surface-place points use graph coordinates; object points use bounding-box coordinates.
-
-> **Warning:** The input must include its background mesh.
-> Existing support points and object geometry on connected nodes are replaced; object faces are discarded.
+> :warning:**Warning**<br>
+> The input must include its background mesh. Face information will not be populated for the objects.
 
 #### Files older than 1.1.2
 
