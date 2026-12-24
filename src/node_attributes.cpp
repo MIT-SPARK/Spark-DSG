@@ -362,6 +362,9 @@ bool PlaceNodeAttributes::is_equal(const NodeAttributes& other) const {
 
 Place2dNodeAttributes::Place2dNodeAttributes()
     : SemanticNodeAttributes(),
+      ellipse_centroid(Eigen::Vector3d::Zero()),
+      ellipse_matrix_compress(Eigen::Matrix2d::Zero()),
+      ellipse_matrix_expand(Eigen::Matrix2d::Zero()),
       min_mesh_index(0),
       max_mesh_index(0),
       need_finish_merge(false),
@@ -369,6 +372,32 @@ Place2dNodeAttributes::Place2dNodeAttributes()
 
 NodeAttributes::Ptr Place2dNodeAttributes::clone() const {
   return std::make_unique<Place2dNodeAttributes>(*this);
+}
+
+void Place2dNodeAttributes::transform(const Eigen::Isometry3d& transform,
+                                      const NodeAttributes* source) {
+  const auto& original =
+      source ? dynamic_cast<const Place2dNodeAttributes&>(*source) : *this;
+  SemanticNodeAttributes::transform(transform, source);
+  if (source) {
+    points = original.points;
+    boundary = original.boundary;
+  }
+
+  for (auto& point : points) {
+    point = (transform * point.cast<double>()).cast<float>();
+  }
+
+  for (auto& point : boundary) {
+    point = transform * point;
+  }
+
+  ellipse_centroid = transform * original.ellipse_centroid;
+  const Eigen::Matrix2d projected = transform.rotation().topLeftCorner<2, 2>();
+  ellipse_matrix_expand = projected * original.ellipse_matrix_expand;
+  const Eigen::Matrix2d inverse = projected.inverse();
+  ellipse_matrix_compress =
+      inverse.transpose() * original.ellipse_matrix_compress * inverse;
 }
 
 std::ostream& Place2dNodeAttributes::fill_ostream(std::ostream& out) const {
@@ -417,6 +446,12 @@ void Place2dNodeAttributes::serialization_info() {
     serialization::field("need_finish_merge", need_finish_merge);
     serialization::field("has_active_mesh_indices", has_active_mesh_indices);
   }
+
+  if (version >= io::Version(1, 2, 2)) {
+    serialization::field("points", points);
+    serialization::field("num_support_points", num_support_points);
+    serialization::field("max_extent", max_extent);
+  }
 }
 
 bool Place2dNodeAttributes::is_equal(const NodeAttributes& other) const {
@@ -429,7 +464,7 @@ bool Place2dNodeAttributes::is_equal(const NodeAttributes& other) const {
     return false;
   }
 
-  return mesh_connections == derived->mesh_connections &&
+  return points == derived->points && mesh_connections == derived->mesh_connections &&
          boundary_connections == derived->boundary_connections &&
          boundary == derived->boundary &&
          ellipse_centroid == derived->ellipse_centroid &&
@@ -438,7 +473,9 @@ bool Place2dNodeAttributes::is_equal(const NodeAttributes& other) const {
          min_mesh_index == derived->min_mesh_index &&
          max_mesh_index == derived->max_mesh_index &&
          need_finish_merge == derived->need_finish_merge &&
-         has_active_mesh_indices == derived->has_active_mesh_indices;
+         has_active_mesh_indices == derived->has_active_mesh_indices &&
+         num_support_points == derived->num_support_points &&
+         max_extent == derived->max_extent;
 }
 
 AgentNodeAttributes::AgentNodeAttributes() : NodeAttributes(), timestamp(0) {}

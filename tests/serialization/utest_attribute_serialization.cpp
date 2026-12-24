@@ -71,6 +71,7 @@ const std::shared_ptr<NodeAttributes> node_attribute_test_cases[] = {
     std::make_shared<RoomNodeAttributes>(getRoomNodeAttributes()),
     std::make_shared<PlaceNodeAttributes>(getPlaceNodeAttributes()),
     std::make_shared<KhronosObjectAttributes>(getKhronosObjectAttributes()),
+    std::make_shared<Place2dNodeAttributes>(getPlace2dNodeAttributes()),
 };
 
 const std::shared_ptr<EdgeAttributes> edge_attribute_test_cases[] = {

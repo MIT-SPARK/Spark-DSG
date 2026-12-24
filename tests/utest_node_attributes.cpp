@@ -162,4 +162,59 @@ TEST(NodeAttributes, RejectsIncompatibleSource) {
   EXPECT_EQ(target, *original);
 }
 
+TEST(NodeAttributes, TransformFromSurfacePlace) {
+  Place2dNodeAttributes source;
+  source.position << 1, 2, 3;
+  source.points = {{0, 0, 3}};
+  source.ellipse_centroid = source.position;
+  source.boundary = {{0, 0, 3}, {2, 0, 3}, {2, 4, 3}, {0, 4, 3}};
+  source.ellipse_matrix_expand = Eigen::Vector2d(1, 2).asDiagonal();
+  source.ellipse_matrix_compress = Eigen::Vector2d(1, 0.25).asDiagonal();
+  Place2dNodeAttributes target;
+  NodeAttributes& attributes = target;
+  for (size_t i = 0; i < 2; ++i) {
+    attributes.transform(rigidTransform(), &source);
+    EXPECT_TRUE(target.position.isApprox(Eigen::Vector3d(2, 6, 9)));
+    EXPECT_TRUE(target.ellipse_centroid.isApprox(Eigen::Vector3d(2, 6, 9)));
+    ASSERT_EQ(target.boundary.size(), 4u);
+    EXPECT_TRUE(target.boundary.front().isApprox(Eigen::Vector3d(4, 5, 9)));
+    EXPECT_TRUE(target.ellipse_matrix_compress.isApprox(
+        Eigen::Vector2d(0.25, 1).asDiagonal().toDenseMatrix()));
+    ASSERT_EQ(target.points.size(), 1u);
+    EXPECT_TRUE(target.points.front().isApprox(Eigen::Vector3f(4, 5, 9)));
+  }
+
+  EXPECT_TRUE(source.boundary.front().isApprox(Eigen::Vector3d(0, 0, 3)));
+  EXPECT_TRUE(source.ellipse_centroid.isApprox(Eigen::Vector3d(1, 2, 3)));
+}
+
+TEST(NodeAttributes, TransformSurfaceInPlace) {
+  Place2dNodeAttributes attrs;
+  attrs.position << 1, 2, 3;
+  attrs.points = {{0, 0, 3}};
+  attrs.ellipse_centroid = attrs.position;
+  attrs.boundary = {{0, 0, 3}, {2, 0, 3}, {2, 4, 3}, {0, 4, 3}};
+  attrs.ellipse_matrix_expand = Eigen::Matrix2d::Identity();
+  attrs.ellipse_matrix_compress = Eigen::Matrix2d::Identity();
+  attrs.transform(rigidTransform());
+  EXPECT_TRUE(attrs.points.front().isApprox(Eigen::Vector3f(4, 5, 9)));
+  EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(2, 6, 9)));
+  EXPECT_TRUE(attrs.ellipse_centroid.isApprox(Eigen::Vector3d(2, 6, 9)));
+  EXPECT_TRUE(attrs.boundary.front().isApprox(Eigen::Vector3d(4, 5, 9)));
+}
+
+TEST(NodeAttributes, TransformEllipseWithoutBoundary) {
+  Place2dNodeAttributes source;
+  source.position << 1, 2, 3;
+  source.ellipse_centroid = source.position;
+  source.ellipse_matrix_expand = Eigen::Vector2d(1, 2).asDiagonal();
+  source.ellipse_matrix_compress = Eigen::Vector2d(1, 0.25).asDiagonal();
+  Place2dNodeAttributes target;
+  target.transform(rigidTransform(), &source);
+  EXPECT_TRUE(target.boundary.empty());
+  EXPECT_TRUE(target.ellipse_centroid.isApprox(Eigen::Vector3d(2, 6, 9)));
+  EXPECT_TRUE(target.ellipse_matrix_compress.isApprox(
+      Eigen::Vector2d(0.25, 1).asDiagonal().toDenseMatrix()));
+}
+
 }  // namespace spark_dsg
