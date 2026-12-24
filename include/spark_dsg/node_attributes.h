@@ -239,6 +239,10 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
 
   //! Surface support samples in the graph coordinate frame.
   std::vector<Eigen::Vector3f> points;
+  //! Mesh vertices that are closest to this place
+  std::list<size_t> mesh_connections;
+  //! Mesh vertices corresponding to boundary points
+  std::vector<size_t> boundary_connections;
   //! Points on boundary of place region
   std::vector<Eigen::Vector3d> boundary;
   //! Center of intersection checking ellipsoid
@@ -251,6 +255,14 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   std::optional<size_t> num_support_points;
   //! Maximum fitted footprint side length in meters, if specified.
   std::optional<double> max_extent;
+  //! Minimum vertex index of associated mesh vertices
+  size_t min_mesh_index;
+  //! Max vertex index of associated mesh vertices
+  size_t max_mesh_index;
+  //! Tracks whether the node still needs to be cleaned up during merging
+  bool need_finish_merge;
+  //! Whether this node has mesh vertices in active window
+  bool has_active_mesh_indices;
 
  protected:
   std::ostream& fill_ostream(std::ostream& out) const override;

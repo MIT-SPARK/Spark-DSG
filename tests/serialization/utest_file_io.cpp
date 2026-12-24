@@ -35,16 +35,118 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <fstream>
+#include <nlohmann/json.hpp>
 
 #include "spark_dsg/mesh.h"
 #include "spark_dsg/node_attributes.h"
 #include "spark_dsg/node_symbol.h"
 #include "spark_dsg/scene_graph.h"
 #include "spark_dsg/serialization/file_io.h"
+#include "spark_dsg/serialization/graph_binary_serialization.h"
+#include "spark_dsg/serialization/graph_json_serialization.h"
 #include "spark_dsg/serialization/versioning.h"
 #include "spark_dsg_tests/temp_file.h"
 
 namespace spark_dsg::io {
+
+namespace {
+
+std::filesystem::path connectedGraphPath() {
+  return std::filesystem::path(__FILE__).parent_path().parent_path() /
+         "resources/mesh_connections_v120.json";
+}
+
+nlohmann::json connectedGraphRecord() {
+  std::ifstream stream(connectedGraphPath());
+  return nlohmann::json::parse(stream);
+}
+
+}  // namespace
+
+TEST(FileIoTests, UpgradesConnectedGeometry) {
+  const auto graph = SceneGraph::load(connectedGraphPath());
+  const auto& surface = graph->getNode(1).attributes<Place2dNodeAttributes>();
+  ASSERT_EQ(surface.points.size(), 2u);
+  EXPECT_TRUE(surface.points[0].isApprox(Eigen::Vector3f(11, 21, 30)));
+  EXPECT_TRUE(surface.points[1].isApprox(Eigen::Vector3f(12, 20, 30)));
+  EXPECT_EQ(surface.mesh_connections, (std::list<size_t>{1, 2}));
+  EXPECT_EQ(surface.boundary_connections, (std::vector<size_t>{0, 1}));
+  EXPECT_EQ(surface.num_support_points, 2u);
+  ASSERT_EQ(surface.boundary.size(), 4u);
+  EXPECT_TRUE(surface.boundary.front().isApprox(Eigen::Vector3d(10, 20, 30)));
+  const auto& object = graph->getNode(0).attributes<ObjectNodeAttributes>();
+  ASSERT_EQ(object.mesh.numVertices(), 2u);
+  EXPECT_TRUE(object.mesh.pos(0).isApprox(Eigen::Vector3f(0, -2, 0), 1e-5));
+  EXPECT_TRUE(object.mesh.pos(1).isApprox(Eigen::Vector3f(1, 0, 0), 1e-5));
+  EXPECT_EQ(object.mesh.color(0), Color(12, 22, 32));
+  EXPECT_EQ(object.mesh.color(1), Color(10, 20, 30));
+  EXPECT_EQ(object.mesh.timestamp(0), 102u);
+  EXPECT_EQ(object.mesh.label(0), 202u);
+  EXPECT_EQ(object.mesh.firstSeenTimestamp(0), 302u);
+  EXPECT_EQ(object.mesh_connections, (std::list<size_t>{2, 0}));
+}
+
+TEST(FileIoTests, UpgradesConnectedBinary) {
+  // Read the legacy attributes without the file loader's geometry upgrade.
+  const auto graph = readGraph(connectedGraphRecord());
+  TempFile file;
+  const auto path = file.path + ".sparkdsg";
+  {
+    FileHeader header;
+    header.version = Version(1, 2, 0);
+    GlobalInfo::ScopedInfo info(header);
+    const auto header_buffer = header.serializeToBinary();
+    std::vector<uint8_t> graph_buffer;
+    writeGraph(*graph, graph_buffer, true);
+    std::ofstream stream(path, std::ios::binary);
+    stream.write(reinterpret_cast<const char*>(header_buffer.data()),
+                 header_buffer.size());
+    stream.write(reinterpret_cast<const char*>(graph_buffer.data()),
+                 graph_buffer.size());
+  }
+
+  const auto restored = SceneGraph::load(path);
+  const auto& surface = restored->getNode(1).attributes<Place2dNodeAttributes>();
+  ASSERT_EQ(surface.points.size(), 2u);
+  EXPECT_TRUE(surface.points.front().isApprox(Eigen::Vector3f(11, 21, 30)));
+  const auto& object = restored->getNode(0).attributes<ObjectNodeAttributes>();
+  ASSERT_EQ(object.mesh.numVertices(), 2u);
+  EXPECT_TRUE(object.mesh.pos(0).isApprox(Eigen::Vector3f(0, -2, 0), 1e-5));
+}
+
+TEST(FileIoTests, KeepsMeshlessConnections) {
+  auto record = connectedGraphRecord();
+  record.erase("mesh");
+  TempFile file;
+  const auto path = file.path + ".json";
+  {
+    std::ofstream stream(path);
+    stream << record;
+  }
+
+  const auto graph = SceneGraph::load(path);
+  const auto& surface = graph->getNode(1).attributes<Place2dNodeAttributes>();
+  EXPECT_TRUE(surface.points.empty());
+  EXPECT_EQ(surface.mesh_connections, (std::list<size_t>{1, 2}));
+  const auto& object = graph->getNode(0).attributes<ObjectNodeAttributes>();
+  EXPECT_EQ(object.mesh.numVertices(), 0u);
+  EXPECT_EQ(object.mesh_connections, (std::list<size_t>{2, 0}));
+}
+
+TEST(FileIoTests, PreservesOwnedGeometry) {
+  const auto graph = SceneGraph::load(connectedGraphPath());
+  const auto surface = graph->getNode(1).attributes().clone();
+  const auto object = graph->getNode(0).attributes().clone();
+  graph->mesh()->setPos(0, {100, 200, 300});
+  graph->mesh()->setPos(1, {400, 500, 600});
+  TempFile file;
+  const auto path = file.path + ".sparkdsg";
+  graph->save(path, true);
+  const auto restored = SceneGraph::load(path);
+  EXPECT_EQ(restored->getNode(1).attributes(), *surface);
+  EXPECT_EQ(restored->getNode(0).attributes(), *object);
+}
 
 TEST(FileIoTests, FileIdentifierString) {
   // Make sure that if someone changes the identifier string, at least the utests fail.

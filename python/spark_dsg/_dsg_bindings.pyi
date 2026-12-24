@@ -604,8 +604,11 @@ class PartitionId:
     def __init__(self, arg0: str) -> None: ...
 
 class Place2dNodeAttributes(SemanticNodeAttributes):
+    points: list[typing.Annotated[numpy.typing.NDArray[numpy.float32], "[3, 1]"]]
     num_support_points: int | None
     max_extent: float | None
+    has_active_mesh_indices: bool
+    need_finish_merge: bool
     def __init__(self) -> None: ...
     @property
     def boundary(
@@ -617,6 +620,12 @@ class Place2dNodeAttributes(SemanticNodeAttributes):
         arg0: collections.abc.Sequence[
             typing.Annotated[numpy.typing.ArrayLike, numpy.float64, "[3, 1]"]
         ],
+    ) -> None: ...
+    @property
+    def boundary_connections(self) -> list[int]: ...
+    @boundary_connections.setter
+    def boundary_connections(
+        self, arg0: collections.abc.Sequence[typing.SupportsInt | typing.SupportsIndex]
     ) -> None: ...
     @property
     def ellipse_centroid(
@@ -642,7 +651,24 @@ class Place2dNodeAttributes(SemanticNodeAttributes):
     def ellipse_matrix_expand(
         self, arg0: typing.Annotated[numpy.typing.ArrayLike, numpy.float64, "[2, 2]"]
     ) -> None: ...
-    points: list[typing.Annotated[numpy.typing.NDArray[numpy.float32], "[3, 1]"]]
+    @property
+    def max_mesh_index(self) -> int: ...
+    @max_mesh_index.setter
+    def max_mesh_index(
+        self, arg0: typing.SupportsInt | typing.SupportsIndex
+    ) -> None: ...
+    @property
+    def mesh_connections(self) -> list[int]: ...
+    @mesh_connections.setter
+    def mesh_connections(
+        self, arg0: collections.abc.Sequence[typing.SupportsInt | typing.SupportsIndex]
+    ) -> None: ...
+    @property
+    def min_mesh_index(self) -> int: ...
+    @min_mesh_index.setter
+    def min_mesh_index(
+        self, arg0: typing.SupportsInt | typing.SupportsIndex
+    ) -> None: ...
 
 class PlaceNodeAttributes(SemanticNodeAttributes):
     active_frontier: bool

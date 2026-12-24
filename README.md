@@ -63,10 +63,23 @@ This repository is a valid ROS package and should build if placed in a workspace
 
 `Place2dNodeAttributes.points` contains surface support samples in the graph coordinate frame.
 `boundary` describes the clipped footprint; support samples shared across tile seams can lie outside it.
-Surface places do not reference the graph mesh.
-Files saved before version `1.2.3` retain their boundary when loaded, with empty support geometry.
+Surface places retain their mesh connection fields for compatibility.
 
 ### Loading old scene graph files
+
+Load and save a graph to upgrade its missing surface and object geometry:
+
+```python
+import spark_dsg as dsg
+
+graph = dsg.SceneGraph.load("old_scene_graph.json")
+graph.save("upgraded_scene_graph.sparkdsg", include_mesh=True)
+```
+
+Loading copies connected background-mesh vertices into missing surface support points and object point geometry, including available vertex properties.
+Object geometry uses the bounding-box frame; surface support points use graph coordinates.
+Existing geometry, surface boundaries, and mesh connection fields are preserved.
+If the graph has no embedded background mesh, missing geometry remains empty and connections are retained.
 
 As of version `1.2.0` of this package, serialization support has been dropped for versions older than `1.1.2`, and files saved in this serialization format will not be loaded.
 You can use these files by upgrading the serialization format with an older version of this package.
