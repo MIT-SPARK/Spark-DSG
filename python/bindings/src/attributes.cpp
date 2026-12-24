@@ -136,6 +136,7 @@ void init_attributes(py::module_& m) {
       .def_readwrite("mesh_connections", &ObjectNodeAttributes::mesh_connections)
       .def(
           "mesh", [](ObjectNodeAttributes& attrs) { return &attrs.mesh; }, py::return_value_policy::reference_internal)
+      .def("set_mesh", [](ObjectNodeAttributes& attrs, const Mesh& mesh) { attrs.mesh = mesh; })
       .def_property(
           "world_R_object",
           [](const ObjectNodeAttributes& attrs) { return Quaternion(attrs.world_R_object); },

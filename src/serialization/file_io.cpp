@@ -37,7 +37,6 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-#include "spark_dsg/node_attributes.h"
 #include "spark_dsg/scene_graph.h"
 #include "spark_dsg/serialization/graph_binary_serialization.h"
 #include "spark_dsg/serialization/graph_json_serialization.h"
@@ -50,69 +49,6 @@ namespace {
 inline const std::string JSON_EXTENSION = ".json";
 inline const std::string BSON_EXTENSION = ".bson";
 inline const std::string BINARY_EXTENSION = ".sparkdsg";
-
-Mesh objectGeometry(const Mesh& mesh, const ObjectNodeAttributes& object) {
-  Mesh geometry(mesh.has_colors,
-                mesh.has_timestamps,
-                mesh.has_labels,
-                mesh.has_first_seen_stamps);
-  geometry.resizeVertices(object.mesh_connections.size());
-  size_t target = 0;
-  for (const auto index : object.mesh_connections) {
-    geometry.setPos(target, object.bounding_box.pointToBoxFrame(mesh.pos(index)));
-    if (mesh.has_colors) {
-      geometry.setColor(target, mesh.color(index));
-    }
-
-    if (mesh.has_timestamps) {
-      geometry.setTimestamp(target, mesh.timestamp(index));
-    }
-
-    if (mesh.has_labels) {
-      geometry.setLabel(target, mesh.label(index));
-    }
-
-    if (mesh.has_first_seen_stamps) {
-      geometry.setFirstSeenTimestamp(target, mesh.firstSeenTimestamp(index));
-    }
-
-    ++target;
-  }
-
-  return geometry;
-}
-
-void populateGeometry(SceneGraph& graph) {
-  const auto mesh = graph.mesh();
-  if (!mesh) {
-    return;
-  }
-
-  for (const auto& layer : graph.all_layers()) {
-    for (const auto& node : layer.nodes()) {
-      auto surface = node.tryAttributes<Place2dNodeAttributes>();
-      if (surface && surface->points.empty() && !surface->mesh_connections.empty()) {
-        std::vector<Eigen::Vector3f> points;
-        points.reserve(surface->mesh_connections.size());
-        for (const auto index : surface->mesh_connections) {
-          points.push_back(mesh->pos(index));
-        }
-
-        surface->points = std::move(points);
-        if (!surface->num_support_points) {
-          surface->num_support_points = surface->points.size();
-        }
-      }
-
-      auto object = node.tryAttributes<ObjectNodeAttributes>();
-      if (!object || object->mesh.numVertices() || object->mesh_connections.empty()) {
-        continue;
-      }
-
-      object->mesh = objectGeometry(*mesh, *object);
-    }
-  }
-}
 
 }  // namespace
 
@@ -182,12 +118,7 @@ std::unique_ptr<SceneGraph> loadDsgBinary(const std::filesystem::path& filepath)
   }
 
   GlobalInfo::ScopedInfo info(*header);
-  auto graph = readGraph(buffer.data() + offset, buffer.size() - offset);
-  if (graph) {
-    populateGeometry(*graph);
-  }
-
-  return graph;
+  return readGraph(buffer.data() + offset, buffer.size() - offset);
 }
 
 void saveDsgJson(const SceneGraph& graph,
@@ -202,12 +133,7 @@ void saveDsgJson(const SceneGraph& graph,
 std::unique_ptr<SceneGraph> loadDsgJson(const std::filesystem::path& filepath) {
   std::ifstream infile(filepath);
   const auto record = nlohmann::json::parse(infile);
-  auto graph = readGraph(record);
-  if (graph) {
-    populateGeometry(*graph);
-  }
-
-  return graph;
+  return readGraph(record);
 }
 
 void saveDsgToFile(const SceneGraph& graph,
