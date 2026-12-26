@@ -108,6 +108,11 @@ const RegistrationInfo& TravNodeAttributes::registrationImpl() const {
   return info;
 }
 
+const RegistrationInfo& PolygonPlaceNodeAttributes::registrationImpl() const {
+  static const auto info = NodeRegistry::registration("PolygonPlaceNodeAttributes");
+  return info;
+}
+
 bool operator==(const NearestVertexInfo& lhs, const NearestVertexInfo& rhs) {
   const auto block_equal = Eigen::Map<const Eigen::Vector3i>(lhs.block) ==
                            Eigen::Map<const Eigen::Vector3i>(rhs.block);
@@ -804,16 +809,20 @@ NodeAttributes::Ptr PolygonPlaceNodeAttributes::clone() const {
   return std::make_unique<PolygonPlaceNodeAttributes>(*this);
 }
 
-void PolygonPlaceNodeAttributes::transform(const Eigen::Isometry3d& transform) {
+void PolygonPlaceNodeAttributes::transform(const Eigen::Isometry3d& transform,
+                                           const NodeAttributes* source) {
   // boundary transformation happens before the position transformation to get true z
-  for (size_t i = 0; i < boundary.size(); ++i) {
-    const auto point = boundary[i];
-    const Eigen::Vector3d to_transform(point.x(), point.y(), position.z());
+  const auto pz = source ? source->position.z() : position.z();
+  const auto& original =
+      source ? dynamic_cast<const PolygonPlaceNodeAttributes&>(*source) : *this;
+  for (size_t i = 0; i < original.boundary.size(); ++i) {
+    const auto point = original.boundary[i];
+    const Eigen::Vector3d to_transform(point.x(), point.y(), pz);
     const Eigen::Vector3d transformed = transform * to_transform;
     boundary[i] = transformed.cast<float>().head<2>();
   }
 
-  SemanticNodeAttributes::transform(transform);
+  SemanticNodeAttributes::transform(transform, source);
 }
 
 std::ostream& PolygonPlaceNodeAttributes::fill_ostream(std::ostream& out) const {

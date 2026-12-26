@@ -488,7 +488,8 @@ struct PolygonPlaceNodeAttributes : public SemanticNodeAttributes {
   PolygonPlaceNodeAttributes();
   virtual ~PolygonPlaceNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
-  void transform(const Eigen::Isometry3d& transform) override;
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
   //! Points forming polygonal boundary
   std::vector<Eigen::Vector2f> boundary;
@@ -500,7 +501,7 @@ struct PolygonPlaceNodeAttributes : public SemanticNodeAttributes {
   void serialization_info() override;
   bool is_equal(const NodeAttributes& other) const override;
 
-  REGISTER_NODE_ATTRIBUTES(PolygonPlaceNodeAttributes);
+  const serialization::RegistrationInfo& registrationImpl() const override;
 };
 
 }  // namespace spark_dsg

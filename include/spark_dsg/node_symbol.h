@@ -102,6 +102,6 @@ class NodeSymbol {
   } value_;
 };
 
-NodeSymbol operator"" _id(const char* str, size_t size);
+NodeSymbol operator""_id(const char* str, size_t size);
 
 }  // namespace spark_dsg

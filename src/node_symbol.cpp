@@ -78,7 +78,7 @@ std::string NodeSymbol::str(bool literal) const {
 
 std::string NodeSymbol::getLabel() const { return str(); }
 
-NodeSymbol operator"" _id(const char* str, size_t size) {
+NodeSymbol operator""_id(const char* str, size_t size) {
   if (size < 1) {
     throw std::domain_error("invalid literal: must have at least two characters");
   }
