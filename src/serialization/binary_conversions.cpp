@@ -48,7 +48,6 @@ void read_binary(const serialization::BinaryDeserializer& s, BoundingBox& box) {
   s.read(raw_type);
   box.type = static_cast<BoundingBox::Type>(raw_type);
   s.read(box.dimensions);
-
   s.read(box.world_P_center);
   s.read(box.world_R_center);
 }

@@ -73,8 +73,9 @@ template <typename Derived>
 void write_binary(spark_dsg::serialization::BinarySerializer& s,
                   const MatrixBase<Derived>& matrix) {
   s.startFixedArray(matrix.size() + 2);
-  s.write(matrix.rows());
-  s.write(matrix.cols());
+  // NOTE(nathan) hardcoded to int64_t to avoid issues with index type
+  s.write(static_cast<int64_t>(matrix.rows()));
+  s.write(static_cast<int64_t>(matrix.cols()));
   for (Index r = 0; r < matrix.rows(); ++r) {
     for (Index c = 0; c < matrix.cols(); ++c) {
       s.write(matrix(r, c));
@@ -90,7 +91,8 @@ size_t read_binary(const spark_dsg::serialization::BinaryDeserializer& s,
     throw std::out_of_range("array dimensions not present");
   }
 
-  Index rows, cols;
+  // NOTE(nathan) hardcoded to int64_t to avoid issues with index type
+  int64_t rows, cols;
   s.read(rows);
   s.read(cols);
   if (rows * cols + 2 != static_cast<int64_t>(length)) {

@@ -158,9 +158,10 @@ void SemanticNodeAttributes::serialization_info() {
   serialization::field("name", name);
   serialization::field("color", color);
 
-  const auto& version = io::GlobalInfo::loadedVersion();
   serialization::field("bounding_box", bounding_box);
   serialization::field("semantic_label", semantic_label);
+
+  const auto& version = io::GlobalInfo::loadedVersion();
   if (version <= io::Version(1, 1, 6)) {
     io::GlobalInfo::warnOutdated();
 

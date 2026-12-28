@@ -194,3 +194,6 @@ Testing/
 include/spark_dsg_version.h
 .clangd
 wheelhouse
+
+# packaging tools
+uv.lock

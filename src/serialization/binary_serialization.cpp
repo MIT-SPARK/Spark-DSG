@@ -38,6 +38,43 @@
 #include <stdexcept>
 
 namespace spark_dsg::serialization {
+namespace {
+
+std::string dumpHex(const uint8_t* const ptr, size_t start, size_t end, size_t pos) {
+  const size_t actual_start = (start / 16) * 16;
+  const size_t actual_end = (end / 16) * 16;
+
+  std::string result;
+  for (size_t offset = actual_start; offset < actual_end; offset += 16) {
+    std::string line;
+    std::string hrline;
+    for (size_t chr = 0; chr < 16; ++chr) {
+      const auto index = offset + chr;
+      if (index < start || index > end) {
+        line += "--";
+        hrline += ".";
+      } else {
+        const char value = *(ptr + offset + chr);
+        line += std::format("{:02x}", value);
+        hrline += (value >= 33 && value <= 126) ? value : '.';
+      }
+
+      if (chr < 15) {
+        if (index == pos - 1 || index == pos) {
+          line += "*";
+        } else {
+          line += chr == 7 ? "  " : " ";
+        }
+      }
+    }
+
+    result += std::format("0x{:08x}  {}  |{}|\n", offset, line, hrline);
+  }
+
+  return result;
+}
+
+}  // namespace
 
 #define THROW_SERIALIZATION_ERROR(msg)                     \
   std::stringstream ss;                                    \
@@ -126,7 +163,9 @@ void BinaryDeserializer::checkType(PackType type) const {
   const auto ref_type = getCurrType();
   if (type != ref_type) {
     THROW_SERIALIZATION_ERROR("type mismatch: expecting " << type << " but got "
-                                                          << ref_type);
+                                                          << ref_type << " @ " << pos_
+                                                          << ", context:\n"
+                                                          << showContext());
   }
 
   ++pos_;
@@ -136,7 +175,9 @@ void BinaryDeserializer::checkDynamicArray() const {
   const auto ref_type = getCurrType();
   if (ref_type != PackType::ARRXX) {
     THROW_SERIALIZATION_ERROR(
-        "type mismatch: expecting ARRXX at dynamic array start but got " << ref_type);
+        "type mismatch: expecting ARRXX at dynamic array start but got "
+        << ref_type << ", context:\n"
+        << showContext());
   }
 
   ++pos_;
@@ -156,7 +197,8 @@ void BinaryDeserializer::checkFixedArrayLength(size_t length) const {
   const auto ref_type = getCurrType();
   if (ref_type != PackType::ARR32 && ref_type != PackType::STR32) {
     THROW_SERIALIZATION_ERROR("type mismatch: expecting ARR32 or STR32 but got "
-                              << ref_type);
+                              << ref_type << ", context:\n"
+                              << showContext());
   }
 
   ++pos_;
@@ -164,8 +206,9 @@ void BinaryDeserializer::checkFixedArrayLength(size_t length) const {
   detail::readWord(getReadPtr<uint32_t>(), ref_length);
   pos_ += sizeof(ref_length);
   if (length != static_cast<size_t>(length)) {
-    THROW_SERIALIZATION_ERROR("fixed length mismatch: " << ref_length
-                                                        << " != " << length);
+    THROW_SERIALIZATION_ERROR("fixed length mismatch: " << ref_length << " != "
+                                                        << length << ", context:\n"
+                                                        << showContext());
   }
 }
 
@@ -173,7 +216,8 @@ size_t BinaryDeserializer::readFixedArrayLength() const {
   const auto ref_type = getCurrType();
   if (ref_type != PackType::ARR32 && ref_type != PackType::STR32) {
     THROW_SERIALIZATION_ERROR("type mismatch: expecting ARR32 or STR32 but got "
-                              << ref_type);
+                              << ref_type << ", context:\n"
+                              << showContext());
   }
 
   ++pos_;
@@ -235,6 +279,16 @@ void BinaryDeserializer::read(std::string& value) const {
   const size_t length = readFixedArrayLength();
   value = std::string(getReadPtr<char>(length), length);
   pos_ += length;
+}
+
+std::string BinaryDeserializer::showContext(size_t window) const {
+  const auto start = pos_ > window ? pos_ - window : 0;
+  auto end = pos_ + window;
+  if (end >= buffer_length_) {
+    end = buffer_length_;
+  }
+
+  return dumpHex(ref_, start, end, pos_);
 }
 
 void BinaryDeserializer::check_valid(size_t num_bytes, size_t num_elements) const {

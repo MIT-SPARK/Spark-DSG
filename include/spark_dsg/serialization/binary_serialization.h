@@ -415,6 +415,9 @@ class BinaryDeserializer {
   //! Specialization for string
   void read(std::string& value) const;
 
+  //! Show buffer context for debugging
+  std::string showContext(size_t window = 200) const;
+
   //! get a pointer
   template <typename T>
   const T* getReadPtr(size_t num_elements = 1) const;
