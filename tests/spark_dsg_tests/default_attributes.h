@@ -78,8 +78,6 @@ inline Place2dNodeAttributes getPlace2dNodeAttributes() {
   expected.max_mesh_index = 6;
   expected.need_finish_merge = true;
   expected.has_active_mesh_indices = true;
-  expected.num_support_points = 4;
-  expected.max_extent = 3.0;
   return expected;
 }
 

@@ -450,8 +450,6 @@ void Place2dNodeAttributes::serialization_info() {
 
   if (version >= io::Version(1, 2, 2)) {
     serialization::field("points", points);
-    serialization::field("num_support_points", num_support_points);
-    serialization::field("max_extent", max_extent);
   }
 }
 
@@ -474,9 +472,7 @@ bool Place2dNodeAttributes::is_equal(const NodeAttributes& other) const {
          min_mesh_index == derived->min_mesh_index &&
          max_mesh_index == derived->max_mesh_index &&
          need_finish_merge == derived->need_finish_merge &&
-         has_active_mesh_indices == derived->has_active_mesh_indices &&
-         num_support_points == derived->num_support_points &&
-         max_extent == derived->max_extent;
+         has_active_mesh_indices == derived->has_active_mesh_indices;
 }
 
 AgentNodeAttributes::AgentNodeAttributes() : NodeAttributes(), timestamp(0) {}

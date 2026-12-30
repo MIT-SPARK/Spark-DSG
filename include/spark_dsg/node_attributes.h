@@ -251,10 +251,6 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Eigen::Matrix<double, 2, 2> ellipse_matrix_compress;
   //! Shape matrix for plotting ellipsoid
   Eigen::Matrix<double, 2, 2> ellipse_matrix_expand;
-  //! Number of source geometry points represented by this place, if known.
-  std::optional<size_t> num_support_points;
-  //! Maximum fitted footprint side length in meters, if specified.
-  std::optional<double> max_extent;
   //! Minimum vertex index of associated mesh vertices
   size_t min_mesh_index;
   //! Max vertex index of associated mesh vertices

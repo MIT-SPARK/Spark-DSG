@@ -52,7 +52,6 @@ def _upgrade_graph(graph):
 
         if isinstance(attrs, dsg.Place2dNodeAttributes):
             attrs.points = [graph.mesh.pos(index) for index in attrs.mesh_connections]
-            attrs.num_support_points = len(attrs.points)
             surfaces += 1
         else:
             attrs.set_mesh(

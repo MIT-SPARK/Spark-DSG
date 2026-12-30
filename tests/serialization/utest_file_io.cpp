@@ -109,7 +109,7 @@ TEST(FileIoTests, LoadsLegacyObjectGeometry) {
 }
 
 TEST(FileIoTests, LoadsLegacySurfacePlace) {
-  // Uses the 1.2.1 layout: a square surface without support count or size bound.
+  // Uses the 1.2.1 layout: a square surface without stored support points.
   const auto path = std::filesystem::path(__FILE__).parent_path().parent_path() /
                     "resources/surface_place_v121.sparkdsg";
   const auto graph = SceneGraph::load(path);
@@ -119,8 +119,6 @@ TEST(FileIoTests, LoadsLegacySurfacePlace) {
   EXPECT_EQ(attrs.boundary.size(), 4u);
   EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(0.5, 0.5, 0)));
   EXPECT_TRUE(attrs.points.empty());
-  EXPECT_FALSE(attrs.num_support_points.has_value());
-  EXPECT_FALSE(attrs.max_extent.has_value());
 }
 
 TEST(FileIoTests, SaveLoadJson) {
