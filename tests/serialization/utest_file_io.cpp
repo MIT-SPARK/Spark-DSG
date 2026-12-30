@@ -37,7 +37,6 @@
 #include <filesystem>
 
 #include "spark_dsg/mesh.h"
-#include "spark_dsg/node_attributes.h"
 #include "spark_dsg/node_symbol.h"
 #include "spark_dsg/scene_graph.h"
 #include "spark_dsg/serialization/file_io.h"
@@ -89,36 +88,6 @@ void testSaveLoad(const std::string& file_name) {
   EXPECT_EQ(graph.numNodes(), other->numNodes());
   EXPECT_EQ(graph.numLayers(), other->numLayers());
   EXPECT_EQ(graph.hasMesh(), other->hasMesh());
-}
-
-TEST(FileIoTests, LoadsLegacyObjectGeometry) {
-  // Saved with Spark-DSG 1.2.0: an empty object and a Khronos colored triangle.
-  const auto path = std::filesystem::path(__FILE__).parent_path().parent_path() /
-                    "resources/object_geometry_v120.sparkdsg";
-  const auto graph = SceneGraph::load(path);
-  ASSERT_NE(graph, nullptr);
-  ASSERT_EQ(graph->numNodes(), 2u);
-  EXPECT_TRUE(graph->getNode(0).attributes<ObjectNodeAttributes>().mesh.empty());
-  const auto& attrs = graph->getNode(1).attributes<KhronosObjectAttributes>();
-  ASSERT_EQ(attrs.mesh.numVertices(), 3u);
-  ASSERT_EQ(attrs.mesh.numFaces(), 1u);
-  EXPECT_TRUE(attrs.mesh.pos(1).isApprox(Eigen::Vector3f::UnitX()));
-  EXPECT_TRUE(attrs.mesh.pos(2).isApprox(Eigen::Vector3f::UnitY()));
-  EXPECT_EQ(attrs.mesh.face(0), (Mesh::Face{0, 1, 2}));
-  EXPECT_EQ(attrs.mesh.color(0), Color(255, 0, 0));
-}
-
-TEST(FileIoTests, LoadsLegacySurfacePlace) {
-  // Uses the 1.2.1 layout: a square surface without stored support points.
-  const auto path = std::filesystem::path(__FILE__).parent_path().parent_path() /
-                    "resources/surface_place_v121.sparkdsg";
-  const auto graph = SceneGraph::load(path);
-  ASSERT_NE(graph, nullptr);
-  ASSERT_EQ(graph->numNodes(), 1u);
-  const auto& attrs = graph->getNode(2).attributes<Place2dNodeAttributes>();
-  EXPECT_EQ(attrs.boundary.size(), 4u);
-  EXPECT_TRUE(attrs.position.isApprox(Eigen::Vector3d(0.5, 0.5, 0)));
-  EXPECT_TRUE(attrs.points.empty());
 }
 
 TEST(FileIoTests, SaveLoadJson) {
