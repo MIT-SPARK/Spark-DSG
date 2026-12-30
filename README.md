@@ -64,14 +64,15 @@ This repository is a valid ROS package and should build if placed in a workspace
 #### Files older than 1.2.2
 
 As of version `1.2.3` of this package (to be released), attribute fields pointing to mesh vertex indices will be dropped.
-To preserve node geometry derived from the background mesh, run the upgrade script using the bindings for version `1.2.2`:
+To populate missing node geometry from the background mesh, run the upgrade script using the bindings for version `1.2.2`:
 
 ```bash
 python scripts/upgrade_geometry.py old_scene_graph.json upgraded_scene_graph.json
 ```
 
 > :warning:**Warning**<br>
-> The input must include its background mesh. Face information will not be populated for the objects.
+> The input must include its background mesh.
+> Reconstructed object meshes contain vertices only.
 
 #### Files older than 1.1.2
 
