@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicitly upgrade mesh-connected geometry using Spark DSG 1.2.2."""
+"""Convert mesh connections to explicit node geometry."""
 
 from pathlib import Path
 
@@ -36,55 +36,68 @@ def _object_geometry(mesh, indices, bounding_box):
     return geometry
 
 
-def _upgrade_graph(graph):
-    if graph.mesh is None:
-        raise ValueError("The scene graph must contain its background mesh")
-
-    surfaces = 0
-    objects = 0
+def _upgrade_objects(graph: dsg.SceneGraph):
+    count = 0
+    mesh = graph.mesh
     for node in graph.nodes:
         attrs = node.attributes
-        if not isinstance(attrs, (dsg.Place2dNodeAttributes, dsg.ObjectNodeAttributes)):
+        if not isinstance(attrs, dsg.ObjectNodeAttributes):
             continue
 
         if not attrs.mesh_connections:
             continue
 
-        if isinstance(attrs, dsg.Place2dNodeAttributes):
-            if attrs.points:
-                continue
+        if not attrs.mesh().empty():
+            continue
 
-            attrs.points = [graph.mesh.pos(index) for index in attrs.mesh_connections]
-            surfaces += 1
-        elif attrs.mesh().empty():
-            attrs.set_mesh(
-                _object_geometry(graph.mesh, attrs.mesh_connections, attrs.bounding_box)
-            )
-            objects += 1
+        geom = _object_geometry(mesh, attrs.mesh_connections, attrs.bounding_box)
+        attrs.set_mesh(geom)
+        count += 1
 
+    return count
+
+
+def _upgrade_places(graph):
+    count = 0
+    mesh = graph.mesh
+    for node in graph.nodes:
+        attrs = node.attributes
+        if not isinstance(attrs, dsg.Place2dNodeAttributes):
+            continue
+
+        if not attrs.mesh_connections:
+            continue
+
+        if attrs.points:
+            continue
+
+        attrs.points = [mesh.pos(index) for index in attrs.mesh_connections]
+        count += 1
+
+    return count
+
+
+def _upgrade_graph(graph):
+    if graph.mesh is None:
+        raise ValueError("The scene graph must contain its background mesh")
+
+    surfaces = _upgrade_places(graph)
+    objects = _upgrade_objects(graph)
     return surfaces, objects
 
 
 @click.command()
-@click.argument(
-    "input_path", type=click.Path(exists=True, dir_okay=False, path_type=Path)
-)
-@click.argument("output_path", type=click.Path(dir_okay=False, path_type=Path))
-def main(input_path: Path, output_path: Path) -> None:
-    """Rebuild connected object and surface geometry from INPUT_PATH into OUTPUT_PATH."""
-    try:
-        if dsg.version() != "1.2.2":
-            raise ValueError("This upgrade script requires Spark DSG 1.2.2")
+@click.argument("graph", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("output", type=click.Path(dir_okay=False, path_type=Path))
+def main(graph: Path, output: Path) -> None:
+    """Rebuild connected object and surface geometry from GRAPH into OUTPUT_PATH."""
+    if dsg.version() != "1.2.2":
+        raise ValueError("This upgrade script requires Spark DSG 1.2.2")
 
-        graph = dsg.SceneGraph.load(input_path)
-        surfaces, objects = _upgrade_graph(graph)
-        graph.save(output_path, include_mesh=True)
-    except (IndexError, OSError, RuntimeError, ValueError) as error:
-        raise click.ClickException(str(error)) from error
-
-    click.echo(
-        f"Updated {surfaces} surface places and {objects} objects: {output_path}"
-    )
+    G = dsg.SceneGraph.load(graph)
+    surfaces, objects = _upgrade_graph(G)
+    G.save(output, include_mesh=True)
+    click.echo(f"Updated {surfaces} places and {objects} objects: {output}")
 
 
 if __name__ == "__main__":
