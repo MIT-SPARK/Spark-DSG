@@ -233,7 +233,6 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Place2dNodeAttributes();
   virtual ~Place2dNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
-  //! Transform geometry; the projected ellipse must remain nondegenerate.
   void transform(const Eigen::Isometry3d& transform,
                  const NodeAttributes* source = nullptr) override;
 
