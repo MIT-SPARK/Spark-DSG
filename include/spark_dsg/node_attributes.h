@@ -233,7 +233,11 @@ struct Place2dNodeAttributes : public SemanticNodeAttributes {
   Place2dNodeAttributes();
   virtual ~Place2dNodeAttributes() = default;
   NodeAttributes::Ptr clone() const override;
+  void transform(const Eigen::Isometry3d& transform,
+                 const NodeAttributes* source = nullptr) override;
 
+  //! Surface support samples in the graph coordinate frame.
+  std::vector<Eigen::Vector3f> points;
   //! Mesh vertices that are closest to this place
   std::list<size_t> mesh_connections;
   //! Mesh vertices corresponding to boundary points

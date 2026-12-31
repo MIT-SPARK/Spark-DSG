@@ -136,6 +136,7 @@ void init_attributes(py::module_& m) {
       .def_readwrite("mesh_connections", &ObjectNodeAttributes::mesh_connections)
       .def(
           "mesh", [](ObjectNodeAttributes& attrs) { return &attrs.mesh; }, py::return_value_policy::reference_internal)
+      .def("set_mesh", [](ObjectNodeAttributes& attrs, const Mesh& mesh) { attrs.mesh = mesh; })
       .def_property(
           "world_R_object",
           [](const ObjectNodeAttributes& attrs) { return Quaternion(attrs.world_R_object); },
@@ -175,6 +176,7 @@ void init_attributes(py::module_& m) {
 
   py::class_<Place2dNodeAttributes, SemanticNodeAttributes>(m, "Place2dNodeAttributes")
       .def(py::init<>())
+      .def_readwrite("points", &Place2dNodeAttributes::points)
       .def_readwrite("mesh_connections", &Place2dNodeAttributes::mesh_connections)
       .def_readwrite("boundary_connections", &Place2dNodeAttributes::boundary_connections)
       .def_readwrite("boundary", &Place2dNodeAttributes::boundary)

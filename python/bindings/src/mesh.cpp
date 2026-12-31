@@ -136,6 +136,10 @@ void init_mesh(py::module_& m) {
            "has_timestamps"_a = true,
            "has_labels"_a = true,
            "has_first_seen_stamps"_a = true)
+      .def_readonly("has_colors", &Mesh::has_colors)
+      .def_readonly("has_timestamps", &Mesh::has_timestamps)
+      .def_readonly("has_labels", &Mesh::has_labels)
+      .def_readonly("has_first_seen_stamps", &Mesh::has_first_seen_stamps)
       .def("empty", &Mesh::empty)
       .def("clear", &Mesh::clear)
       .def("num_vertices", &Mesh::numVertices)
