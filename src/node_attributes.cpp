@@ -465,6 +465,10 @@ void AgentNodeAttributes::transform(const Eigen::Isometry3d& transform,
   world_R_body = transform.linear() * original.world_R_body;
 }
 
+Eigen::Isometry3d AgentNodeAttributes::world_T_body() const {
+  return Eigen::Translation3d(position) * world_R_body;
+}
+
 std::ostream& AgentNodeAttributes::fill_ostream(std::ostream& out) const {
   NodeAttributes::fill_ostream(out);
   out << "\n  - orientation: " << "{w: " << world_R_body.w() << ", " << world_R_body.x()
