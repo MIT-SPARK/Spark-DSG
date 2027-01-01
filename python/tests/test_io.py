@@ -35,6 +35,7 @@
 """Test that collections of graphs work correctly."""
 
 import numpy as np
+import pytest
 import spark_dsg as dsg
 import spark_dsg.io as dsg_io
 
@@ -84,3 +85,25 @@ def test_load_collection(tmp_path):
             assert graph.num_nodes() == 5 + index
 
         assert set(collection.indices) == set(range(4))
+
+
+def test_sparse_collection_indices(tmp_path):
+    """Iteration and slices follow the saved order even when graph IDs have gaps."""
+    graphs = {
+        42: _make_layer(dsg.DsgLayers.OBJECTS, end=2),
+        7: _make_layer(dsg.DsgLayers.OBJECTS, end=3),
+        105: _make_layer(dsg.DsgLayers.OBJECTS, end=4),
+    }
+    path = tmp_path / "layers"
+    dsg_io.LayerCollection.save(graphs, path)
+
+    with dsg_io.LayerCollection(path) as collection:
+        assert collection.indices == [42, 7, 105]
+        assert collection[7].num_nodes() == 3
+        assert [graph.num_nodes() for graph in collection] == [2, 3, 4]
+        assert [graph.num_nodes() for graph in collection[::-2]] == [4, 2]
+        assert collection[-1].num_nodes() == 4
+        with pytest.raises(IndexError):
+            collection[0]
+        with pytest.raises(IndexError):
+            collection[-4]

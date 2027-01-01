@@ -161,9 +161,18 @@ class LayerCollection:
         return SceneGraphLayer.from_binary(self._mmap[start_byte:end_byte])
 
     @requires_open
+    def __iter__(self):
+        """Iterate over graphs in the order they were saved."""
+        for index in self._index:
+            yield self._get_graph(index)
+
+    @requires_open
     def __getitem__(self, index):
         """
         Get graphs from the collection.
+
+        Nonnegative integers select saved graph IDs. Slices and negative
+        indices refer to positions in the saved order.
 
         Args:
             index (Union[int, slice]): Graph indices to retrieve
@@ -172,12 +181,10 @@ class LayerCollection:
             Union[SceneGraphLayer, List[SceneGraphLayer]]: Requested graph
         """
         if isinstance(index, slice):
-            indices = [x for x in range(len(self))]
-            indices = indices[index]
-            return [self._get_graph(x) for x in indices]
+            return [self._get_graph(i) for i in self.indices[index]]
 
         if index < 0:
-            index = len(self) + index
+            index = self.indices[index]
 
         return self._get_graph(index)
 
