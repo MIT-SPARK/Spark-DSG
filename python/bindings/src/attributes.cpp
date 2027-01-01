@@ -220,6 +220,8 @@ void init_attributes(py::module_& m) {
           "world_R_body",
           [](const AgentNodeAttributes& attrs) { return Quaternion(attrs.world_R_body); },
           [](AgentNodeAttributes& attrs, const Quaternion& rot) { attrs.world_R_body = rot; })
+      .def_property_readonly("world_T_body",
+                             [](const AgentNodeAttributes& attrs) { return attrs.world_T_body().matrix(); })
       .def_readwrite("timestamp", &AgentNodeAttributes::timestamp)
       .def_readwrite("external_key", &AgentNodeAttributes::external_key)
       .def_readwrite("dbow_ids", &AgentNodeAttributes::dbow_ids)
