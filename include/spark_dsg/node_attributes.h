@@ -289,6 +289,8 @@ struct AgentNodeAttributes : public NodeAttributes {
   Eigen::VectorXf dbow_values;
   std::vector<uint32_t> observed_semantic_labels;
 
+  Eigen::Isometry3d world_T_body() const;
+
  protected:
   std::ostream& fill_ostream(std::ostream& out) const override;
   void serialization_info() override;
